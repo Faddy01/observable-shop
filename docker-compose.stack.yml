@@ -1,3 +1,6 @@
+# ObservableShop local stack. Matches the containers that run on the dev machine
+# (names observable-*, Elasticsearch and Kibana 8.8.0, Postgres on host port 5433).
+# Start:  docker compose -f docker-compose.stack.yml up -d
 services:
   postgres:
     image: postgres:16-alpine
@@ -13,7 +16,7 @@ services:
 
   pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: observable-shop-pgadmin
+    container_name: observable-pgadmin
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@observableshop.com
       PGADMIN_DEFAULT_PASSWORD: admin
@@ -24,19 +27,21 @@ services:
 
   prometheus:
     image: prom/prometheus:latest
-    container_name: observable-shop-prometheus
+    container_name: observable-prometheus
     ports:
       - "9090:9090"
     volumes:
-      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
+      # Not mounted on the running container yet, so it uses the image's default
+      # config. To scrape the Product Service, add:
+      # - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
 
   grafana:
     image: grafana/grafana:latest
-    container_name: observable-shop-grafana
+    container_name: observable-grafana
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
     ports:
@@ -47,8 +52,8 @@ services:
       - grafana_data:/var/lib/grafana
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.0
-    container_name: observable-shop-elasticsearch
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.8.0
+    container_name: observable-elasticsearch
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
@@ -58,21 +63,21 @@ services:
       - elasticsearch_data:/usr/share/elasticsearch/data
 
   kibana:
-    image: docker.elastic.co/kibana/kibana:7.17.0
-    container_name: observable-shop-kibana
-    ports:
-      - "5601:5601"
+    image: docker.elastic.co/kibana/kibana:8.8.0
+    container_name: observable-kibana
     environment:
       ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    ports:
+      - "5601:5601"
     depends_on:
       - elasticsearch
 
   jaeger:
     image: jaegertracing/all-in-one:latest
-    container_name: observable-shop-jaeger
+    container_name: observable-jaeger
     ports:
-      - "6831:6831/udp"
       - "16686:16686"
+      - "4318:4318"
 
 volumes:
   postgres_data:
