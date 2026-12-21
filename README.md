@@ -11,7 +11,7 @@ A microservices learning project with a full observability stack (metrics, logs,
 | Product Service (Node.js/Express) | **Working.** 5 CRUD endpoints, validation, Swagger docs, PostgreSQL, structured logs, Prometheus metrics |
 | Docker image of the Product Service | **Working.** Multi-stage build, non-root user, healthcheck |
 | Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger |
-| Prometheus scraping the Product Service | **Not connected yet.** The scrape config exists but is not mounted in the running container |
+| Prometheus scraping the Product Service | **Working.** Target is UP, scraped every 5 seconds from the host |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service, Payment Service, API Gateway | Planned (Week 2). Folders exist, files are empty |
 | Kubernetes manifests, Helm chart | Planned (Week 3). Files are empty placeholders |
@@ -142,7 +142,7 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 | Service | Node.js, Express | in use |
 | Database | PostgreSQL | in use |
 | Containers | Docker, Docker Compose | in use |
-| Metrics | Prometheus, Grafana | stack running, scraping planned |
+| Metrics | Prometheus, Grafana | in use, Product Service scraped |
 | Logs | Elasticsearch, Kibana | stack running, shipping planned |
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | planned |

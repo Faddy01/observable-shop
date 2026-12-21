@@ -7,6 +7,6 @@ global:
 scrape_configs:
   - job_name: 'product-service'
     static_configs:
-      - targets: ['product-service:3001']
+      - targets: ['host.docker.internal:3001']
     metrics_path: '/metrics'
     scrape_interval: 5s
