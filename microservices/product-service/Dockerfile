@@ -23,6 +23,7 @@ COPY --from=builder /app/node_modules ./node_modules
 
 # Copy application code
 COPY app.js .
+COPY swagger.js .
 COPY config/ ./config/
 COPY routes/ ./routes/
 COPY models/ ./models/
