@@ -14,4 +14,19 @@ async function getProduct(id) {
   }
 }
 
-module.exports = { getProduct };
+// Returns false if the Product Service says there is not enough stock
+async function reduceStock(id, quantity) {
+  try {
+    await axios.post(`${BASE_URL}/api/products/${encodeURIComponent(id)}/reduce-stock`, { quantity }, { timeout: 3000 });
+    return true;
+  } catch (err) {
+    if (err.response && err.response.status === 409) return false;
+    throw err;
+  }
+}
+
+async function restoreStock(id, quantity) {
+  await axios.post(`${BASE_URL}/api/products/${encodeURIComponent(id)}/restore-stock`, { quantity }, { timeout: 3000 });
+}
+
+module.exports = { getProduct, reduceStock, restoreStock };

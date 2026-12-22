@@ -1,6 +1,6 @@
 const express = require('express');
 const Order = require('../models/order');
-const { getProduct } = require('../services/productService');
+const { getProduct, reduceStock, restoreStock } = require('../services/productService');
 
 const router = express.Router();
 
@@ -37,7 +37,16 @@ router.post('/', async (req, res, next) => {
     if (product.stock < quantity) return res.status(409).json({ error: 'Not enough stock' });
 
     const totalPrice = (Number(product.price) * quantity).toFixed(2);
-    const order = await Order.create(product_id, quantity, totalPrice);
+    const reserved = await reduceStock(product_id, quantity);
+    if (!reserved) return res.status(409).json({ error: 'Not enough stock' });
+
+    let order;
+    try {
+      order = await Order.create(product_id, quantity, totalPrice);
+    } catch (err) {
+      await restoreStock(product_id, quantity);
+      throw err;
+    }
     res.status(201).json(order);
   } catch (err) {
     next(err);

@@ -53,6 +53,24 @@ class Product {
     return result.rows[0];
   }
 
+  // Reduce stock only if enough is left (one atomic statement)
+  static async reduceStock(id, quantity) {
+    const result = await pool.query(
+      'UPDATE products SET stock = stock - $2, updated_at = NOW() WHERE id = $1 AND stock >= $2 RETURNING *',
+      [id, quantity]
+    );
+    return result.rows[0];
+  }
+
+  // Give stock back if saving the order failed
+  static async restoreStock(id, quantity) {
+    const result = await pool.query(
+      'UPDATE products SET stock = stock + $2, updated_at = NOW() WHERE id = $1 RETURNING *',
+      [id, quantity]
+    );
+    return result.rows[0];
+  }
+
   // Delete product
   static async delete(id) {
     const query = 'DELETE FROM products WHERE id = $1 RETURNING *';

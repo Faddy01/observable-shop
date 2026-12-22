@@ -131,6 +131,33 @@ router.put('/:id',
   }
 );
 
+// Reduce or restore stock (used by the Order Service)
+const validateQuantity = [
+  param('id').isUUID().withMessage('Invalid product ID'),
+  body('quantity').isInt({ min: 1 }).withMessage('Quantity must be a positive integer').toInt(),
+  handleValidationErrors
+];
+
+router.post('/:id/reduce-stock', validateQuantity, async (req, res, next) => {
+  try {
+    const product = await Product.reduceStock(req.params.id, req.body.quantity);
+    if (!product) return res.status(409).json({ error: 'Not enough stock' });
+    res.json({ data: product });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/:id/restore-stock', validateQuantity, async (req, res, next) => {
+  try {
+    const product = await Product.restoreStock(req.params.id, req.body.quantity);
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    res.json({ data: product });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // DELETE product
 router.delete('/:id',
   param('id').isUUID().withMessage('Invalid product ID'),
