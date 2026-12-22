@@ -160,4 +160,4 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 
 MIT
 
-Last updated: 21 December 2026
+Last updated: 22 December 2026
