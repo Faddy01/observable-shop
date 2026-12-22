@@ -58,7 +58,7 @@ Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their con
 | `GET /metrics` | Prometheus metrics |
 | `GET /api-docs` | Swagger UI |
 
-Built in: JSON logs (Winston), request counter and duration histograms (prom-client), database query timing, graceful shutdown, helmet and CORS.
+Built in: JSON logs (Winston), request counter and duration histograms (prom-client), graceful shutdown, helmet and CORS.
 
 ## Run it locally
 
