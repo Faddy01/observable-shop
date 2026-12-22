@@ -1,0 +1,17 @@
+services:
+  order-service:
+    build: ./microservices/order-service
+    image: order-service:1.0
+    container_name: observable-order-service
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: order_db
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      PRODUCT_SERVICE_URL: http://host.docker.internal:3001
+    ports:
+      - "3002:3002"
+    depends_on:
+      - postgres
