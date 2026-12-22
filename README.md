@@ -10,8 +10,9 @@ A microservices learning project with a full observability stack (metrics, logs,
 |------|-------|
 | Product Service (Node.js/Express) | **Working.** 5 CRUD endpoints, validation, Swagger docs, PostgreSQL, structured logs, Prometheus metrics |
 | Docker image of the Product Service | **Working.** Multi-stage build, non-root user, healthcheck |
-| Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger |
+| Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger, Node Exporter, cAdvisor |
 | Prometheus scraping the Product Service | **Working.** Target is UP, scraped every 5 seconds from the host |
+| Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. No Docker image or metrics yet |
 | Payment Service, API Gateway | Planned |
@@ -69,7 +70,7 @@ Prerequisites: Docker, Node.js 18 or newer.
 
 ```bash
 # 1. Start the supporting stack (PostgreSQL is on host port 5433)
-docker compose -f docker-compose.stack.yml up -d
+docker compose -f docker-compose.stack.yml -f docker-compose.node.yml -f docker-compose.cadvisor.yml up -d
 
 # 2. Create the products table
 docker exec -i observable-shop-db psql -U postgres -d product_db < database/migrations/001-initial-products-table.sql
@@ -92,6 +93,7 @@ open http://localhost:3001/api-docs
 | pgAdmin | http://localhost:5050 |
 | Kibana | http://localhost:5601 |
 | Jaeger | http://localhost:16686 |
+| cAdvisor | http://localhost:8081 |
 
 Settings live in `.env` (never committed). `.env.example` is the template.
 
@@ -102,6 +104,9 @@ Settings live in `.env` (never committed). `.env.example` is the template.
     observability/prometheus        Prometheus settings
     database/migrations/            products table
     docker-compose.stack.yml        the local stack
+    docker-compose.node.yml         Node Exporter
+    docker-compose.cadvisor.yml     cAdvisor
+    status-dashboard.sh             shows which containers are up
 
 ## Roadmap
 
@@ -147,7 +152,7 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 | Service | Node.js, Express | in use |
 | Database | PostgreSQL | in use |
 | Containers | Docker, Docker Compose | in use |
-| Metrics | Prometheus, Grafana | in use, Product Service scraped |
+| Metrics | Prometheus, Grafana | in use, Product Service, machine and containers scraped |
 | Logs | Elasticsearch, Kibana | stack running, shipping planned |
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | planned |
