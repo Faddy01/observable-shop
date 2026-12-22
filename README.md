@@ -13,7 +13,7 @@ A microservices learning project with a full observability stack (metrics, logs,
 | Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger |
 | Prometheus scraping the Product Service | **Working.** Target is UP, scraped every 5 seconds from the host |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
-| Order Service | **In development** (Week 2) |
+| Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. No Docker image or metrics yet |
 | Payment Service, API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Weeks 5 and 6) |
@@ -31,9 +31,11 @@ graph TB
 
     Client -.-> Gateway["API Gateway"]
     Gateway -.-> Product
-    Gateway -.-> Order["Order Service"]
+    Gateway -.-> Order["Order Service<br/>Node.js/Express :3002"]
     Gateway -.-> Payment["Payment Service"]
-    Order -.->|REST| Product
+    Order -->|REST| Product
+    Client -->|HTTP| Order
+    Order -->|order_db| PG
     Order -.->|REST| Payment
     Order -.-> MQ["RabbitMQ"]
     Product -.->|logs| ES["Elasticsearch"]
@@ -41,7 +43,7 @@ graph TB
     Product -.->|traces| Jaeger["Jaeger"]
 
     classDef planned stroke-dasharray: 5 5,fill:#f5f5f5,color:#555,stroke:#999
-    class Gateway,Order,Payment,MQ,ES,Kibana,Jaeger planned
+    class Gateway,Payment,MQ,ES,Kibana,Jaeger planned
 ```
 
 Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their connection to the services is what is still planned.
@@ -96,7 +98,7 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 ## Repository layout
 
     microservices/product-service   working service
-    microservices/order-service     in development
+    microservices/order-service     working service
     observability/prometheus        Prometheus settings
     database/migrations/            products table
     docker-compose.stack.yml        the local stack
@@ -111,7 +113,8 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 - [x] Local observability stack in Docker Compose
 
 ### Phase 2: Service communication (Week 2)
-- [ ] Order Service and Payment Service
+- [x] Order Service
+- [ ] Payment Service
 - [ ] REST calls between services, with error handling and retries
 - [ ] RabbitMQ for asynchronous messages
 - [ ] Full flow: Product, Order, Payment
