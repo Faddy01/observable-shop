@@ -20,6 +20,8 @@ services=(
   "observable-elasticsearch:Elasticsearch:9200"
   "observable-jaeger:Jaeger Tracing:16686"
   "observable-pgadmin:pgAdmin UI:5050"
+  "observable-node-exporter:Node Exporter:9100"
+  "observable-cadvisor:cAdvisor:8081"
 )
 
 count=0
@@ -37,7 +39,7 @@ done
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "Total Running: $count/7 containers"
+echo "Total Running: $count/${#services[@]} containers"
 echo ""
 
 echo "🌐 ACCESS THESE URLS:"
@@ -52,7 +54,7 @@ echo ""
 
 echo "📊 RESOURCE USAGE:"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-docker stats --no-stream --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}" | grep observable-shop
+docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}" | grep observable-
 
 echo ""
 echo "✨ Ready to use!"
