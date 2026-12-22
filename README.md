@@ -132,6 +132,11 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 - [ ] GitHub Actions: build, test, deploy
 - [ ] Security scanning, rollback strategy
 
+### Phase 7: AWS with Terraform (planned)
+- [ ] Terraform for the AWS infrastructure (VPC, EKS, IAM)
+- [ ] Deploy the services to Amazon EKS
+- [ ] Remove the resources after testing to control cost
+
 ## Tech stack
 
 | Layer | Technology | State |
@@ -145,6 +150,8 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 | Messaging | RabbitMQ | planned |
 | Orchestration | Kubernetes, Helm | planned |
 | CI/CD | GitHub Actions | planned |
+| Infrastructure as Code | Terraform | planned |
+| Cloud | AWS (EKS) | planned |
 
 ## License
 
