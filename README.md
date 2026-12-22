@@ -14,7 +14,7 @@ A microservices learning project with a full observability stack (metrics, logs,
 | Prometheus scraping the Product Service | **Working.** Target is UP, scraped every 5 seconds from the host |
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
-| Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. No Docker image or metrics yet |
+| Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Runs in a container with its own Dockerfile and Compose file. No metrics yet |
 | Payment Service, API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Weeks 5 and 6) |
@@ -97,6 +97,23 @@ open http://localhost:3001/api-docs
 
 Settings live in `.env` (never committed). `.env.example` is the template.
 
+## Order Service in Docker
+
+Start the Product Service first (see above), then:
+
+```bash
+# 1. Create the order database (first time only)
+docker exec observable-shop-db psql -U postgres -c "CREATE DATABASE order_db;"
+docker exec -i observable-shop-db psql -U postgres -d order_db < database/migrations/002-initial-orders-table.sql
+
+# 2. Put DB_PASSWORD=<your Postgres password> into a .env file in the project root
+
+# 3. Build and start
+docker compose -f docker-compose.stack.yml -f docker-compose.order.yml up -d --build
+
+curl http://localhost:3002/health
+```
+
 ## Repository layout
 
     microservices/product-service   working service
@@ -104,6 +121,7 @@ Settings live in `.env` (never committed). `.env.example` is the template.
     observability/prometheus        Prometheus settings
     database/migrations/            products table
     docker-compose.stack.yml        the local stack
+    docker-compose.order.yml        Order Service container
     docker-compose.node.yml         Node Exporter
     docker-compose.cadvisor.yml     cAdvisor
     status-dashboard.sh             shows which containers are up
