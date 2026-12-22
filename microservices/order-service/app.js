@@ -1,13 +1,43 @@
 const express = require('express');
+const client = require('prom-client');
 const ordersRouter = require('./routes/orders');
 
 const app = express();
 const PORT = process.env.PORT || 3002;
 
+// Prometheus metrics
+client.collectDefaultMetrics();
+const httpRequests = new client.Counter({
+  name: 'http_requests_total',
+  help: 'Total number of HTTP requests',
+  labelNames: ['method', 'route', 'status_code'],
+});
+const ordersCreated = new client.Counter({
+  name: 'orders_created_total',
+  help: 'Total number of orders created',
+});
+
 app.use(express.json());
+
+app.use((req, res, next) => {
+  res.on('finish', () => {
+    if (req.path === '/metrics') return;
+    const route = req.route ? req.baseUrl + req.route.path : 'unknown';
+    httpRequests.inc({ method: req.method, route, status_code: res.statusCode });
+    if (req.method === 'POST' && route === '/api/orders/' && res.statusCode === 201) {
+      ordersCreated.inc();
+    }
+  });
+  next();
+});
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'order-service' });
+});
+
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.end(await client.register.metrics());
 });
 
 app.use('/api/orders', ordersRouter);
