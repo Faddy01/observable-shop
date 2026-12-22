@@ -13,8 +13,9 @@ A microservices learning project with a full observability stack (metrics, logs,
 | Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger |
 | Prometheus scraping the Product Service | **Working.** Target is UP, scraped every 5 seconds from the host |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
-| Order Service, Payment Service, API Gateway | Planned (Week 2). Folders exist, files are empty |
-| Kubernetes manifests, Helm chart | Planned (Week 3). Files are empty placeholders |
+| Order Service | **In development** (Week 2) |
+| Payment Service, API Gateway | Planned |
+| Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Weeks 5 and 6) |
 
 ## Architecture
@@ -95,13 +96,9 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 ## Repository layout
 
     microservices/product-service   working service
-    microservices/order-service     planned, empty
-    microservices/payment-service   planned, empty
-    microservices/api-gateway       planned, empty
-    observability/                  Prometheus, Grafana, Elasticsearch, Kibana, Jaeger settings
-    database/migrations/            001 products table (done); 002 orders and 003 payments (planned)
-    kubernetes/, helm/              planned, empty placeholders
-    tests/, scripts/, docs/         planned, empty placeholders
+    microservices/order-service     in development
+    observability/prometheus        Prometheus settings
+    database/migrations/            products table
     docker-compose.stack.yml        the local stack
 
 ## Roadmap
