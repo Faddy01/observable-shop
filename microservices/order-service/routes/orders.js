@@ -1,5 +1,6 @@
 const express = require('express');
 const Order = require('../models/order');
+const { getProduct } = require('../services/productService');
 
 const router = express.Router();
 
@@ -27,11 +28,16 @@ router.get('/:id', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const { product_id, quantity, total_price } = req.body;
-    if (!product_id || !quantity) {
-      return res.status(400).json({ error: 'product_id and quantity are required' });
+    const { product_id, quantity } = req.body;
+    if (!product_id || !Number.isInteger(quantity) || quantity < 1) {
+      return res.status(400).json({ error: 'product_id and a positive quantity are required' });
     }
-    const order = await Order.create(product_id, quantity, total_price);
+    const product = await getProduct(product_id);
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    if (product.stock < quantity) return res.status(409).json({ error: 'Not enough stock' });
+
+    const totalPrice = (Number(product.price) * quantity).toFixed(2);
+    const order = await Order.create(product_id, quantity, totalPrice);
     res.status(201).json(order);
   } catch (err) {
     next(err);
