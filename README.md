@@ -11,10 +11,10 @@ A microservices learning project with a full observability stack (metrics, logs,
 | Product Service (Node.js/Express) | **Working.** 5 CRUD endpoints, validation, Swagger docs, PostgreSQL, structured logs, Prometheus metrics |
 | Docker image of the Product Service | **Working.** Multi-stage build, non-root user, healthcheck |
 | Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger, Node Exporter, cAdvisor |
-| Prometheus scraping the Product Service | **Working.** Target is UP, scraped every 5 seconds from the host |
+| Prometheus scraping the services | **Working.** Product Service (from the host) and Order Service (container) |
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
-| Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Runs in a container with its own Dockerfile and Compose file. No metrics yet |
+| Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | Payment Service, API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Weeks 5 and 6) |
@@ -37,6 +37,7 @@ graph TB
     Order -->|REST| Product
     Client -->|HTTP| Order
     Order -->|order_db| PG
+    Order -->|"/metrics"| Prom
     Order -.->|REST| Payment
     Order -.-> MQ["RabbitMQ"]
     Product -.->|logs| ES["Elasticsearch"]
@@ -58,6 +59,8 @@ Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their con
 | `POST /api/products` | create (validated) |
 | `PUT /api/products/:id` | update (validated) |
 | `DELETE /api/products/:id` | delete |
+| `POST /api/products/:id/reduce-stock` | reduce stock, 409 if not enough |
+| `POST /api/products/:id/restore-stock` | give stock back |
 | `GET /health`, `/ready` | liveness and readiness |
 | `GET /metrics` | Prometheus metrics |
 | `GET /api-docs` | Swagger UI |
@@ -108,11 +111,16 @@ docker exec -i observable-shop-db psql -U postgres -d order_db < database/migrat
 
 # 2. Put DB_PASSWORD=<your Postgres password> into a .env file in the project root
 
-# 3. Build and start
-docker compose -f docker-compose.stack.yml -f docker-compose.order.yml up -d --build
+# 3. Build the image and start
+docker build -t order-service:1.0 ./microservices/order-service
+docker compose -f docker-compose.stack.yml -f docker-compose.order.yml up -d
 
 curl http://localhost:3002/health
 ```
+
+Metrics are at `http://localhost:3002/metrics` (`http_requests_total`, `orders_created_total`). The counters start at zero when the service restarts.
+
+Known limits: deleting an order does not return the stock, the stock endpoints have no authentication, and the rollback when saving an order fails is not tested.
 
 ## Repository layout
 
@@ -147,7 +155,7 @@ curl http://localhost:3002/health
 - [ ] Deploy to Minikube
 
 ### Phase 4: Metrics (Week 4)
-- [ ] Connect Prometheus to every service
+- [ ] Connect Prometheus to every service (Product and Order Service done)
 - [ ] Grafana dashboards and alert rules
 
 ### Phase 5: Logs and traces (Week 5)
@@ -170,7 +178,7 @@ curl http://localhost:3002/health
 | Service | Node.js, Express | in use |
 | Database | PostgreSQL | in use |
 | Containers | Docker, Docker Compose | in use |
-| Metrics | Prometheus, Grafana | in use, Product Service, machine and containers scraped |
+| Metrics | Prometheus, Grafana | in use, both services, machine and containers scraped |
 | Logs | Elasticsearch, Kibana | stack running, shipping planned |
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | planned |
