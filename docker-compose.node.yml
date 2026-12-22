@@ -1,0 +1,12 @@
+services:
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: observable-node-exporter
+    restart: unless-stopped
+    pid: host
+    command:
+      - '--path.rootfs=/host'
+    volumes:
+      - /:/host:ro,rslave
+    ports:
+      - "9100:9100"
