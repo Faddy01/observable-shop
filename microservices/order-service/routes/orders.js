@@ -1,8 +1,15 @@
 const express = require('express');
+const { validate: isUuid } = require('uuid');
 const Order = require('../models/order');
 const { getProduct, reduceStock, restoreStock } = require('../services/productService');
 
 const router = express.Router();
+
+// An ID that is not a valid UUID cannot match any order, so answer 404
+router.param('id', (req, res, next, id) => {
+  if (!isUuid(id)) return res.status(404).json({ error: 'Order not found' });
+  next();
+});
 
 router.get('/', async (req, res, next) => {
   try {

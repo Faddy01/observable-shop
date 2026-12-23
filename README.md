@@ -122,7 +122,7 @@ curl http://localhost:3002/health
 
 Metrics are at `http://localhost:3002/metrics` (`http_requests_total`, `orders_created_total`). The counters start at zero when the service restarts.
 
-Known limits: deleting an order does not return the stock, the stock endpoints have no authentication, and the rollback when saving an order fails is not tested. An invalid order ID returns 500 instead of 404, and the order status is not validated. There are no automated tests or CI yet.
+Known limits: deleting an order does not return the stock, the stock endpoints have no authentication, and the rollback when saving an order fails is not tested. The order status is not validated. There are no automated tests or CI yet.
 
 ## Repository layout
 
