@@ -4,6 +4,7 @@ const Order = require('../models/order');
 const { getProduct, reduceStock, restoreStock } = require('../services/productService');
 
 const router = express.Router();
+const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'CANCELLED'];
 
 // An ID that is not a valid UUID cannot match any order, so answer 404
 router.param('id', (req, res, next, id) => {
@@ -63,7 +64,9 @@ router.post('/', async (req, res, next) => {
 router.put('/:id', async (req, res, next) => {
   try {
     const { status } = req.body;
-    if (!status) return res.status(400).json({ error: 'status is required' });
+    if (!ORDER_STATUSES.includes(status)) {
+      return res.status(400).json({ error: `status must be one of: ${ORDER_STATUSES.join(', ')}` });
+    }
     const order = await Order.updateStatus(req.params.id, status);
     if (!order) return res.status(404).json({ error: 'Order not found' });
     res.json(order);
