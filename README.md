@@ -2,7 +2,7 @@
 
 A microservices learning project with a full observability stack (metrics, logs, traces), built step by step as a DevOps portfolio.
 
-> **Status: in active development.** One service is built and running. The rest of the architecture is planned and is shown as such below. See the status table and the roadmap.
+> **Status: in active development.** Two services are built and running: Product Service and Order Service. The rest of the architecture is planned and is shown as such below. See the status table and the roadmap.
 
 ## Current status
 
@@ -29,6 +29,8 @@ graph TB
     Product --> PG[("PostgreSQL")]
     Product -->|"/metrics"| Prom["Prometheus"]
     Prom --> Graf["Grafana"]
+    Node["Node Exporter"] -->|"machine metrics"| Prom
+    Cad["cAdvisor"] -->|"container metrics"| Prom
 
     Client -.-> Gateway["API Gateway"]
     Gateway -.-> Product
@@ -120,14 +122,14 @@ curl http://localhost:3002/health
 
 Metrics are at `http://localhost:3002/metrics` (`http_requests_total`, `orders_created_total`). The counters start at zero when the service restarts.
 
-Known limits: deleting an order does not return the stock, the stock endpoints have no authentication, and the rollback when saving an order fails is not tested.
+Known limits: deleting an order does not return the stock, the stock endpoints have no authentication, and the rollback when saving an order fails is not tested. An invalid order ID returns 500 instead of 404, and the order status is not validated. There are no automated tests or CI yet.
 
 ## Repository layout
 
     microservices/product-service   working service
     microservices/order-service     working service
     observability/prometheus        Prometheus settings
-    database/migrations/            products table
+    database/migrations/            products and orders tables
     docker-compose.stack.yml        the local stack
     docker-compose.order.yml        Order Service container
     docker-compose.node.yml         Node Exporter
@@ -191,4 +193,4 @@ Known limits: deleting an order does not return the stock, the stock endpoints h
 
 MIT
 
-Last updated: 22 December 2026
+Last updated: 23 December 2026
