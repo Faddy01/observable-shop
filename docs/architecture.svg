@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700" font-family="Segoe UI,Helvetica,Arial,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<style>
+.flow{fill:none;stroke-width:3;stroke-dasharray:10 8;animation:f 1s linear infinite}
+@keyframes f{to{stroke-dashoffset:-18}}
+.glow{animation:g 2s ease-in-out infinite}
+@keyframes g{0%,100%{stroke-opacity:.1}50%{stroke-opacity:.7}}
+.plan{fill:none;stroke:#9aa4b2;stroke-width:1.5;stroke-dasharray:3 6}
+@media (prefers-reduced-motion:reduce){.flow,.glow{animation:none}}
+text{text-anchor:middle}
+</style>
+<rect width="1180" height="700" rx="16" fill="#0d1117"/>
+<defs><marker id="ma371f7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a371f7"/></marker><marker id="m3fb950" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker><marker id="mff7b72" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7b72"/></marker><marker id="m58a6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#58a6ff"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa4b2"/></marker></defs>
+<path class="flow" d="M160 335 C270 335 270 200 390 200" stroke="#a371f7" marker-end="url(#ma371f7)"/>
+<path class="flow" d="M160 355 C270 355 300 360 390 360" stroke="#a371f7" marker-end="url(#ma371f7)"/>
+<path class="flow" d="M490 325 L490 237" stroke="#a371f7" marker-end="url(#ma371f7)"/>
+<path class="flow" d="M590 215 C670 215 690 290 760 290" stroke="#3fb950" marker-end="url(#m3fb950)"/>
+<path class="flow" d="M590 355 C670 355 690 320 760 320" stroke="#3fb950" marker-end="url(#m3fb950)"/>
+<path class="flow" d="M590 180 C660 180 670 130 750 130" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
+<path class="flow" d="M590 340 C690 340 660 150 750 145" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
+<path class="flow" d="M700 66 C700 100 720 112 750 112" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
+<path class="flow" d="M920 66 C920 78 905 80 885 84" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
+<path class="flow" d="M930 130 L1000 130" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
+<path class="plan" d="M100 310 C100 220 130 120 190 120" marker-end="url(#mp)"/>
+<path class="plan" d="M290 140 C340 160 340 185 390 190" marker-end="url(#mp)"/>
+<path class="plan" d="M270 150 C270 320 320 340 390 348" marker-end="url(#mp)"/>
+<path class="plan" d="M240 150 C240 450 300 510 390 510" marker-end="url(#mp)"/>
+<path class="plan" d="M460 397 L460 475" marker-end="url(#mp)"/>
+<path class="plan" d="M560 397 C560 570 660 600 750 600" marker-end="url(#mp)"/>
+<path class="plan" d="M545 237 C545 280 625 250 625 330 C625 400 670 420 750 420" marker-end="url(#mp)"/>
+<path class="plan" d="M525 237 C525 270 610 270 610 350 C610 480 670 510 750 510" marker-end="url(#mp)"/>
+<path class="plan" d="M930 420 L1000 420" marker-end="url(#mp)"/>
+<rect class="glow" x="36" y="311" width="128" height="68" rx="6" fill="none" stroke="#6e40c9" stroke-width="4"/>
+<path d="M40 315L50 305H170L160 315Z" fill="#6e40c9" stroke="#ffffff" stroke-opacity=".35"/><path d="M160 315L170 305V365L160 375Z" fill="#3c236e"/>
+<rect x="40" y="315" width="120" height="60" fill="#5833a0" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="100.0" y="351.0" font-size="17" font-weight="600" fill="#ffffff">Client</text>
+<path d="M190 90L200 80H340L330 90Z" fill="#3d2767"/><path d="M330 90L340 80V140L330 150Z" fill="#291a44"/>
+<rect x="190" y="90" width="140" height="60" fill="#1b112d" stroke="#8957e5" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="260.0" y="117.0" font-size="17" font-weight="600" fill="#ffffff">API Gateway</text>
+<text x="260.0" y="137.0" font-size="13" fill="#ffffff" opacity=".85">planned</text>
+<rect class="glow" x="386" y="161" width="208" height="80" rx="6" fill="none" stroke="#1a7f37" stroke-width="4"/>
+<path d="M390 165L400 155H600L590 165Z" fill="#1a7f37" stroke="#ffffff" stroke-opacity=".35"/><path d="M590 165L600 155V227L590 237Z" fill="#0e451e"/>
+<rect x="390" y="165" width="200" height="72" fill="#14652c" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="490.0" y="198.0" font-size="17" font-weight="600" fill="#ffffff">Product Service</text>
+<text x="490.0" y="218.0" font-size="13" fill="#ffffff" opacity=".85">Node.js / Express :3001</text>
+<rect class="glow" x="386" y="321" width="208" height="80" rx="6" fill="none" stroke="#1a7f37" stroke-width="4"/>
+<path d="M390 325L400 315H600L590 325Z" fill="#1a7f37" stroke="#ffffff" stroke-opacity=".35"/><path d="M590 325L600 315V387L590 397Z" fill="#0e451e"/>
+<rect x="390" y="325" width="200" height="72" fill="#14652c" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="490.0" y="358.0" font-size="17" font-weight="600" fill="#ffffff">Order Service</text>
+<text x="490.0" y="378.0" font-size="13" fill="#ffffff" opacity=".85">Node.js / Express :3002</text>
+<path d="M390 475L400 465H600L590 475Z" fill="#14481e"/><path d="M590 475L600 465V535L590 545Z" fill="#0d3014"/>
+<rect x="390" y="475" width="200" height="70" fill="#09200d" stroke="#2ea043" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="490.0" y="507.0" font-size="17" font-weight="600" fill="#ffffff">Payment Service</text>
+<text x="490.0" y="527.0" font-size="13" fill="#ffffff" opacity=".85">planned</text>
+<rect class="glow" x="756" y="261" width="178" height="88" rx="6" fill="none" stroke="#1f6feb" stroke-width="4"/>
+<path d="M760 265L770 255H940L930 265Z" fill="#1f6feb" stroke="#ffffff" stroke-opacity=".35"/><path d="M930 265L940 255V335L930 345Z" fill="#113d81"/>
+<rect x="760" y="265" width="170" height="80" fill="#1858bc" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="845.0" y="302.0" font-size="17" font-weight="600" fill="#ffffff">PostgreSQL</text>
+<text x="845.0" y="322.0" font-size="13" fill="#ffffff" opacity=".85">product_db · order_db</text>
+<rect class="glow" x="746" y="91" width="188" height="78" rx="6" fill="none" stroke="#c93c37" stroke-width="4"/>
+<path d="M750 95L760 85H940L930 95Z" fill="#c93c37" stroke="#ffffff" stroke-opacity=".35"/><path d="M930 95L940 85V155L930 165Z" fill="#6e211e"/>
+<rect x="750" y="95" width="180" height="70" fill="#a0302c" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="840.0" y="127.0" font-size="17" font-weight="600" fill="#ffffff">Prometheus</text>
+<text x="840.0" y="147.0" font-size="13" fill="#ffffff" opacity=".85">metrics</text>
+<rect class="glow" x="996" y="91" width="148" height="78" rx="6" fill="none" stroke="#bc4c00" stroke-width="4"/>
+<path d="M1000 95L1010 85H1150L1140 95Z" fill="#bc4c00" stroke="#ffffff" stroke-opacity=".35"/><path d="M1140 95L1150 85V155L1140 165Z" fill="#672900"/>
+<rect x="1000" y="95" width="140" height="70" fill="#963c00" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="1070.0" y="127.0" font-size="17" font-weight="600" fill="#ffffff">Grafana</text>
+<text x="1070.0" y="147.0" font-size="13" fill="#ffffff" opacity=".85">dashboards</text>
+<rect class="glow" x="626" y="12" width="148" height="58" rx="6" fill="none" stroke="#8e3a36" stroke-width="4"/>
+<path d="M630 16L640 6H780L770 16Z" fill="#8e3a36" stroke="#ffffff" stroke-opacity=".35"/><path d="M770 16L780 6V56L770 66Z" fill="#4e1f1d"/>
+<rect x="630" y="16" width="140" height="50" fill="#712e2b" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="700.0" y="47.0" font-size="17" font-weight="600" fill="#ffffff">Node Exporter</text>
+<rect class="glow" x="846" y="12" width="148" height="58" rx="6" fill="none" stroke="#8e3a36" stroke-width="4"/>
+<path d="M850 16L860 6H1000L990 16Z" fill="#8e3a36" stroke="#ffffff" stroke-opacity=".35"/><path d="M990 16L1000 6V56L990 66Z" fill="#4e1f1d"/>
+<rect x="850" y="16" width="140" height="50" fill="#712e2b" stroke="#ffffff" stroke-opacity=".3"/>
+<text x="920.0" y="47.0" font-size="17" font-weight="600" fill="#ffffff">cAdvisor</text>
+<path d="M750 392L760 382H940L930 392Z" fill="#5f4b13"/><path d="M930 392L940 382V438L930 448Z" fill="#3f320d"/>
+<rect x="750" y="392" width="180" height="56" fill="#2a2108" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="840.0" y="417.0" font-size="17" font-weight="600" fill="#ffffff">Elasticsearch</text>
+<text x="840.0" y="437.0" font-size="13" fill="#ffffff" opacity=".85">logs: not connected yet</text>
+<path d="M1000 392L1010 382H1150L1140 392Z" fill="#622b48"/><path d="M1140 392L1150 382V438L1140 448Z" fill="#411d30"/>
+<rect x="1000" y="392" width="140" height="56" fill="#2b1320" stroke="#db61a2" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1070.0" y="417.0" font-size="17" font-weight="600" fill="#ffffff">Kibana</text>
+<text x="1070.0" y="437.0" font-size="13" fill="#ffffff" opacity=".85">planned view</text>
+<path d="M750 482L760 472H940L930 482Z" fill="#19585d"/><path d="M930 482L940 472V528L930 538Z" fill="#113b3e"/>
+<rect x="750" y="482" width="180" height="56" fill="#0b2729" stroke="#39c5cf" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="840.0" y="507.0" font-size="17" font-weight="600" fill="#ffffff">Jaeger</text>
+<text x="840.0" y="527.0" font-size="13" fill="#ffffff" opacity=".85">traces: not connected yet</text>
+<path d="M750 572L760 562H940L930 572Z" fill="#6c3d1b"/><path d="M930 572L940 562V618L930 628Z" fill="#482812"/>
+<rect x="750" y="572" width="180" height="56" fill="#301b0c" stroke="#f0883e" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="840.0" y="597.0" font-size="17" font-weight="600" fill="#ffffff">RabbitMQ</text>
+<text x="840.0" y="617.0" font-size="13" fill="#ffffff" opacity=".85">planned</text>
+<path class="flow" d="M40 665 L100 665" stroke="#3fb950"/><text x="190" y="670" font-size="14" fill="#c9d1d9">working today</text>
+<path class="plan" d="M300 665 L360 665"/><text x="420" y="670" font-size="14" fill="#c9d1d9">planned</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo5Yzk3MmY2Mi1hOGZjLTQyODUtYjk5Mi03MTczMWUwNzY1ODkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAcjjNQOj0IS1jiphvPsrvMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkZDFjN2U5Zi0zMGQ0LTQwM2EtOTZiZi03Zjk0NWQ5NzY5ZjRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoPLnHxB3F/knFWyvBHOyaTQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggU2th8x8GhM8xdb3Xg8P0Q6APYBQDsbiHRmjAgRkPRN6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFomw9jXllU56z35l+R/dhkAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHtXxkPWAkwDmtwsQ2QtHEVCaQLFIg5vkuwHMILjmpf6ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSdQZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjljOTcyZjYyLWE4ZmMtNDI4NS1iOTkyLTcxNzMxZTA3NjU4OS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmRkMWEzNjViLThkZTYtNDdhZi1iYjcyLWNlZTc3YzVkNWE4NXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBTa2HzHwaEzzF1vdeDw/RDoA9gFAOxuIdGaMCBGQ9E3qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggnDTmEqMWzYYB6ZMLZMy98t/PN5iloaCNrzALSXB3HLWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggvkShSp587ItSsAXuFP2cQtA9xAM94wEnfYdMKyBWGKx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOGGin467uQbOKAC9kaBZYrbiY1FQCPJOtYfUjYoYPLZylP2dgF/z2Z/wN0BzvzFz3RjtQNEVoBIga1OlLKhM1c=</c2pa:manifest></metadata></svg>

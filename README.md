@@ -21,34 +21,9 @@ A microservices learning project with a full observability stack (metrics, logs,
 
 ## Architecture
 
-Solid boxes exist today. Dashed boxes are planned.
+Glowing boxes with moving lines work today. Dashed boxes and lines are planned.
 
-```mermaid
-graph TB
-    Client["Client"] -->|HTTP| Product["Product Service<br/>Node.js/Express :3001"]
-    Product --> PG[("PostgreSQL")]
-    Product -->|"/metrics"| Prom["Prometheus"]
-    Prom --> Graf["Grafana"]
-    Node["Node Exporter"] -->|"machine metrics"| Prom
-    Cad["cAdvisor"] -->|"container metrics"| Prom
-
-    Client -.-> Gateway["API Gateway"]
-    Gateway -.-> Product
-    Gateway -.-> Order["Order Service<br/>Node.js/Express :3002"]
-    Gateway -.-> Payment["Payment Service"]
-    Order -->|REST| Product
-    Client -->|HTTP| Order
-    Order -->|order_db| PG
-    Order -->|"/metrics"| Prom
-    Order -.->|REST| Payment
-    Order -.-> MQ["RabbitMQ"]
-    Product -.->|logs| ES["Elasticsearch"]
-    ES -.-> Kibana["Kibana"]
-    Product -.->|traces| Jaeger["Jaeger"]
-
-    classDef planned stroke-dasharray: 5 5,fill:#f5f5f5,color:#555,stroke:#999
-    class Gateway,Payment,MQ,ES,Kibana,Jaeger planned
-```
+![ObservableShop architecture](docs/architecture.svg)
 
 Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their connection to the services is what is still planned.
 
