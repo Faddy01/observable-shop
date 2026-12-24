@@ -23,10 +23,11 @@ class Order {
     return result.rows[0];
   }
 
-  static async updateStatus(id, status) {
+  // Changes the status only if it is still the expected one
+  static async updateStatus(id, status, expected) {
     const result = await pool.query(
-      'UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *',
-      [status, id]
+      'UPDATE orders SET status = $1, updated_at = NOW() WHERE id = $2 AND status = $3 RETURNING *',
+      [status, id, expected]
     );
     return result.rows[0];
   }

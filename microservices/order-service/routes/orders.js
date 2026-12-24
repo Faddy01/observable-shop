@@ -6,6 +6,26 @@ const { getProduct, reduceStock, restoreStock } = require('../services/productSe
 const router = express.Router();
 const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'CANCELLED'];
 
+// Orders in these states still hold stock in the Product Service
+const HOLDS_STOCK = ['PENDING', 'CONFIRMED'];
+// SHIPPED and CANCELLED are final: the status cannot change any more
+const FINAL_STATUSES = ['SHIPPED', 'CANCELLED'];
+
+// Mark the order as cancelled and give its stock back.
+// Returns null if another request changed the order first.
+async function cancelOrder(order) {
+  const cancelled = await Order.updateStatus(order.id, 'CANCELLED', order.status);
+  if (!cancelled) return null;
+  try {
+    await restoreStock(order.product_id, order.quantity);
+  } catch (err) {
+    // Stock was not returned, so put the old status back
+    await Order.updateStatus(order.id, order.status, 'CANCELLED');
+    throw err;
+  }
+  return cancelled;
+}
+
 // An ID that is not a valid UUID cannot match any order, so answer 404
 router.param('id', (req, res, next, id) => {
   if (!isUuid(id)) return res.status(404).json({ error: 'Order not found' });
@@ -67,8 +87,16 @@ router.put('/:id', async (req, res, next) => {
     if (!ORDER_STATUSES.includes(status)) {
       return res.status(400).json({ error: `status must be one of: ${ORDER_STATUSES.join(', ')}` });
     }
-    const order = await Order.updateStatus(req.params.id, status);
-    if (!order) return res.status(404).json({ error: 'Order not found' });
+    const current = await Order.findById(req.params.id);
+    if (!current) return res.status(404).json({ error: 'Order not found' });
+    if (current.status === status) return res.json(current);
+    if (FINAL_STATUSES.includes(current.status)) {
+      return res.status(409).json({ error: `A ${current.status} order cannot be changed` });
+    }
+    const order = status === 'CANCELLED'
+      ? await cancelOrder(current)
+      : await Order.updateStatus(current.id, status, current.status);
+    if (!order) return res.status(409).json({ error: 'Order was changed, please try again' });
     res.json(order);
   } catch (err) {
     next(err);
@@ -77,7 +105,12 @@ router.put('/:id', async (req, res, next) => {
 
 router.delete('/:id', async (req, res, next) => {
   try {
-    const order = await Order.delete(req.params.id);
+    const current = await Order.findById(req.params.id);
+    if (!current) return res.status(404).json({ error: 'Order not found' });
+    if (HOLDS_STOCK.includes(current.status) && !(await cancelOrder(current))) {
+      return res.status(409).json({ error: 'Order was changed, please try again' });
+    }
+    const order = await Order.delete(current.id);
     if (!order) return res.status(404).json({ error: 'Order not found' });
     res.json({ deleted: order.id });
   } catch (err) {
