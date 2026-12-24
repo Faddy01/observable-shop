@@ -166,6 +166,6 @@ Known limits: deleting an order does not return the stock, the stock endpoints h
 
 ## License
 
-MIT
+MIT, see the [LICENSE](LICENSE) file.
 
-Last updated: 23 December 2026
+Last updated: 24 December 2026
