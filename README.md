@@ -97,7 +97,7 @@ curl http://localhost:3002/health
 
 Metrics are at `http://localhost:3002/metrics` (`http_requests_total`, `orders_created_total`). The counters start at zero when the service restarts.
 
-Known limits: deleting an order does not return the stock, the stock endpoints have no authentication, and the rollback when saving an order fails is not tested. Changing the status to CANCELLED does not return the stock either. There are no automated tests or CI yet.
+Known limits: the stock endpoints have no authentication, returning stock on delete and on errors was tested only with stand-in functions, and the rollback when saving an order fails is not tested. There are no automated tests or CI yet.
 
 ## Repository layout
 
@@ -168,4 +168,4 @@ Known limits: deleting an order does not return the stock, the stock endpoints h
 
 MIT, see the [LICENSE](LICENSE) file.
 
-Last updated: 24 December 2026
+Last updated: 25 December 2026
