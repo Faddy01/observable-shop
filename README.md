@@ -1,6 +1,6 @@
 # ObservableShop
 
-A microservices learning project with a full observability stack (metrics, logs, traces), built step by step as a DevOps portfolio.
+A microservices portfolio project with Prometheus and Grafana monitoring, built step by step. Log and trace collection are planned.
 
 > **Status: in active development.** Two services are built and running: Product Service and Order Service. The rest of the architecture is planned and is shown as such below. See the status table and the roadmap.
 
@@ -17,7 +17,7 @@ A microservices learning project with a full observability stack (metrics, logs,
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | Payment Service, API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
-| Tests, CI/CD workflows | Planned (Weeks 5 and 6) |
+| Tests, CI/CD workflows | Planned (Week 6) |
 
 ## Architecture
 
@@ -43,6 +43,18 @@ Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their con
 | `GET /api-docs` | Swagger UI |
 
 Built in: JSON logs (Winston), request counter and duration histograms (prom-client), graceful shutdown, helmet and CORS.
+
+## Order Service
+
+| Method and path | Action |
+|-----------------|--------|
+| `GET /api/orders` | list orders |
+| `GET /api/orders/:id` | one order |
+| `POST /api/orders` | create: checks the product and reduces its stock |
+| `PUT /api/orders/:id` | change the status; cancelling gives the stock back |
+| `DELETE /api/orders/:id` | delete; a pending or confirmed order gives the stock back first |
+| `GET /health` | liveness |
+| `GET /metrics` | Prometheus metrics |
 
 ## Run it locally
 
