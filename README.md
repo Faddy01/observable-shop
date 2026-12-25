@@ -111,6 +111,30 @@ Known limits: the stock endpoints have no authentication, returning stock on del
     docker-compose.cadvisor.yml     cAdvisor
     status-dashboard.sh             shows which containers are up
 
+## Security
+
+This project runs locally for development. It is **not ready to be exposed to the internet**.
+
+**In place today**
+- Input validation on requests (express-validator in the Product Service, checks in the Order Service)
+- Parameterized SQL queries
+- Security headers with helmet (Product Service only)
+- Both Docker images run as a non-root user
+- `.env` files are not committed
+
+**Missing today**
+- No login or authorization on any endpoint, including the stock endpoints
+- No HTTPS
+- CORS in the Product Service accepts any origin
+- The local stack uses default development passwords (PostgreSQL, pgAdmin, Grafana)
+
+**Planned for the AWS deployment (not built yet)**
+- HTTPS on the load balancer
+- Authentication for endpoints that change data
+- Databases in private subnets, limited by security groups
+- Passwords in AWS Secrets Manager
+- IAM roles with only the permissions each service needs
+
 ## Roadmap
 
 ### Phase 1: Foundation (Week 1) done
