@@ -58,7 +58,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 
 ## Run it locally
 
-Prerequisites: Docker, Node.js 18 or newer.
+Prerequisites: Docker Desktop or OrbStack (the setup uses `host.docker.internal`, which plain Linux Docker does not provide by default), and Node.js 18 or newer.
 
 ```bash
 # 1. Start the supporting stack (PostgreSQL is on host port 5433)
@@ -109,7 +109,7 @@ curl http://localhost:3002/health
 
 Metrics are at `http://localhost:3002/metrics` (`http_requests_total`, `orders_created_total`). The counters start at zero when the service restarts.
 
-Known limits: the stock endpoints have no authentication, returning stock on delete and on errors was tested only with stand-in functions, and the rollback when saving an order fails is not tested. There are no automated tests or CI yet.
+Known limits: the stock endpoints have no authentication, returning stock on errors was tested only with stand-in functions, and the rollback when saving an order fails is not tested. There are no automated tests or CI yet.
 
 ## Repository layout
 
@@ -204,4 +204,4 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 MIT, see the [LICENSE](LICENSE) file.
 
-Last updated: 25 December 2026
+Last updated: 26 December 2026
