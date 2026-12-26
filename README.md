@@ -75,7 +75,7 @@ A missing product gives 404, too little stock gives 409, and bad input gives 400
 | `DELETE /api/products/:id` | delete |
 | `POST /api/products/:id/reduce-stock` | reduce stock, 409 if not enough |
 | `POST /api/products/:id/restore-stock` | give stock back |
-| `GET /health`, `/ready` | liveness and readiness |
+| `GET /health`, `/ready` | liveness and ready check (`/ready` does not check the database yet) |
 | `GET /metrics` | Prometheus metrics |
 | `GET /api-docs` | Swagger UI |
 
@@ -170,6 +170,7 @@ Settings live in `.env` files, which are never committed.
 
 - The stock and payment endpoints have no authentication
 - Payments are simulated and kept in memory
+- `/ready` always answers READY; it does not check the database
 - If the Payment Service cannot be reached, the order stays PENDING and there is no retry
 - Returning stock on errors was tested only with stand-in functions
 - The rollback when saving an order fails is not tested
@@ -180,7 +181,7 @@ Settings live in `.env` files, which are never committed.
 
     microservices/product-service   working service
     microservices/order-service     working service
-    microservices/payment-service   started, simulated payments
+    microservices/payment-service   working, simulated payments
     observability/prometheus        Prometheus settings
     docs/                           architecture diagram
     database/migrations/            products and orders tables
