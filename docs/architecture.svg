@@ -24,7 +24,7 @@ text{text-anchor:middle}
 <path class="plan" d="M290 140 C340 160 340 185 390 190" marker-end="url(#mp)"/>
 <path class="plan" d="M270 150 C270 320 320 340 390 348" marker-end="url(#mp)"/>
 <path class="plan" d="M240 150 C240 450 300 510 390 510" marker-end="url(#mp)"/>
-<path class="plan" d="M460 397 L460 475" marker-end="url(#mp)"/>
+<path class="flow" d="M460 397 L460 473" stroke="#a371f7" marker-end="url(#ma371f7)"/>
 <path class="plan" d="M560 397 C560 570 660 600 750 600" marker-end="url(#mp)"/>
 <path class="plan" d="M545 237 C545 280 625 250 625 330 C625 400 670 420 750 420" marker-end="url(#mp)"/>
 <path class="plan" d="M525 237 C525 270 610 270 610 350 C610 480 670 510 750 510" marker-end="url(#mp)"/>
@@ -47,10 +47,11 @@ text{text-anchor:middle}
 <rect x="390" y="325" width="200" height="72" fill="#14652c" stroke="#ffffff" stroke-opacity=".3"/>
 <text x="490.0" y="358.0" font-size="17" font-weight="600" fill="#ffffff">Order Service</text>
 <text x="490.0" y="378.0" font-size="13" fill="#ffffff" opacity=".85">Node.js / Express :3002</text>
-<path d="M390 475L400 465H600L590 475Z" fill="#14481e"/><path d="M590 475L600 465V535L590 545Z" fill="#0d3014"/>
-<rect x="390" y="475" width="200" height="70" fill="#09200d" stroke="#2ea043" stroke-width="1.5" stroke-dasharray="6 5"/>
+<rect class="glow" x="386" y="471" width="208" height="78" rx="6" fill="none" stroke="#1a7f37" stroke-width="4"/>
+<path d="M390 475L400 465H600L590 475Z" fill="#1a7f37" stroke="#ffffff" stroke-opacity=".35"/><path d="M590 475L600 465V535L590 545Z" fill="#0e451e"/>
+<rect x="390" y="475" width="200" height="70" fill="#14652c" stroke="#ffffff" stroke-opacity=".3"/>
 <text x="490.0" y="507.0" font-size="17" font-weight="600" fill="#ffffff">Payment Service</text>
-<text x="490.0" y="527.0" font-size="13" fill="#ffffff" opacity=".85">planned</text>
+<text x="490.0" y="527.0" font-size="13" fill="#ffffff" opacity=".85">:3003 · simulated payments</text>
 <rect class="glow" x="756" y="261" width="178" height="88" rx="6" fill="none" stroke="#1f6feb" stroke-width="4"/>
 <path d="M760 265L770 255H940L930 265Z" fill="#1f6feb" stroke="#ffffff" stroke-opacity=".35"/><path d="M930 265L940 255V335L930 345Z" fill="#113d81"/>
 <rect x="760" y="265" width="170" height="80" fill="#1858bc" stroke="#ffffff" stroke-opacity=".3"/>

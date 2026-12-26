@@ -1,8 +1,17 @@
 # ObservableShop
 
-A microservices portfolio project with Prometheus and Grafana monitoring, built step by step. Log and trace collection are planned.
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-metrics-E6522C?logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-dashboards-F46800?logo=grafana&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
-> **Status: in active development.** Two services are built and running: Product Service and Order Service. The rest of the architecture is planned and is shown as such below. See the status table and the roadmap.
+A small online shop built as microservices, with Prometheus and Grafana monitoring. A portfolio project, built step by step.
+
+> **Status: in active development.** Three services run: Product, Order and Payment (payments are simulated). Planned parts are marked as planned. See the status table and the roadmap.
+
+**Contents:** [Status](#current-status) · [Architecture](#architecture) · [Order flow](#how-an-order-flows) · [API](#api) · [Run it locally](#run-it-locally) · [Links](#local-links) · [Security](#security) · [Roadmap](#roadmap)
 
 ## Current status
 
@@ -15,7 +24,7 @@ A microservices portfolio project with Prometheus and Grafana monitoring, built 
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
-| Payment Service (Node.js/Express) | **Started.** Simulated payments kept in memory (no real money). Called by the Order Service when an order is created |
+| Payment Service (Node.js/Express) | **Working, simulated.** Payments are kept in memory (no real money). Called by the Order Service. Runs with npm; its Dockerfile is not tested yet |
 | API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Week 6) |
@@ -28,7 +37,34 @@ Glowing boxes with moving lines work today. Dashed boxes and lines are planned.
 
 Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their connection to the services is what is still planned.
 
-## Product Service
+## How an order flows
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant O as Order Service
+    participant P as Product Service
+    participant Y as Payment Service
+    C->>O: POST /api/orders
+    O->>P: check product and stock
+    O->>P: reduce stock
+    O->>O: save order as PENDING
+    O->>Y: ask for payment
+    alt payment SUCCESS
+        O-->>C: 201, order CONFIRMED
+    else payment FAILED
+        O->>P: restore stock
+        O-->>C: 201, order CANCELLED
+    else Payment Service not reachable
+        O-->>C: 201, order stays PENDING
+    end
+```
+
+A missing product gives 404, too little stock gives 409, and bad input gives 400.
+
+## API
+
+### Product Service (port 3001)
 
 | Method and path | Action |
 |-----------------|--------|
@@ -45,7 +81,7 @@ Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their con
 
 Built in: JSON logs (Winston), request counter and duration histograms (prom-client), graceful shutdown, helmet and CORS.
 
-## Order Service
+### Order Service (port 3002)
 
 | Method and path | Action |
 |-----------------|--------|
@@ -57,27 +93,67 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 | `GET /health` | liveness |
 | `GET /metrics` | Prometheus metrics |
 
+### Payment Service (port 3003)
+
+| Method and path | Action |
+|-----------------|--------|
+| `POST /api/payments` | simulated payment: SUCCESS up to 10000, FAILED above |
+| `GET /api/payments/:id` | one payment (lost when the service restarts) |
+| `GET /health` | liveness |
+
 ## Run it locally
 
 Prerequisites: Docker Desktop or OrbStack (the setup uses `host.docker.internal`, which plain Linux Docker does not provide by default), and Node.js 18 or newer.
 
+**1. Start the supporting stack** (PostgreSQL is on host port 5433)
+
 ```bash
-# 1. Start the supporting stack (PostgreSQL is on host port 5433)
 docker compose -f docker-compose.stack.yml -f docker-compose.node.yml -f docker-compose.cadvisor.yml up -d
+```
 
-# 2. Create the products table
+**2. Create the tables** (first time only)
+
+```bash
 docker exec -i observable-shop-db psql -U postgres -d product_db < database/migrations/001-initial-products-table.sql
+docker exec observable-shop-db psql -U postgres -c "CREATE DATABASE order_db;"
+docker exec -i observable-shop-db psql -U postgres -d order_db < database/migrations/002-initial-orders-table.sql
+```
 
-# 3. Configure and start the Product Service
+**3. Start the Product Service** (keep this terminal open)
+
+```bash
 cd microservices/product-service
 cp .env.example .env        # then set DATABASE_PORT=5433
 npm install
 npm start
-
-# 4. Try it
-curl http://localhost:3001/health
-open http://localhost:3001/api-docs
 ```
+
+**4. Start the Payment Service** (second terminal, from the project folder)
+
+```bash
+cd microservices/payment-service
+npm install
+npm start
+```
+
+**5. Start the Order Service** (third terminal, from the project folder)
+
+Put `DB_PASSWORD=<your Postgres password>` into a `.env` file in the project root, then:
+
+```bash
+docker build -t order-service:1.0 ./microservices/order-service
+docker compose -f docker-compose.stack.yml -f docker-compose.order.yml up -d
+```
+
+## Local links
+
+These work on your own machine after the steps above.
+
+| Service | Links |
+|---------|-------|
+| Product Service | [Swagger UI](http://localhost:3001/api-docs) · [health](http://localhost:3001/health) · [products](http://localhost:3001/api/products) · [metrics](http://localhost:3001/metrics) |
+| Order Service | [orders](http://localhost:3002/api/orders) · [health](http://localhost:3002/health) · [metrics](http://localhost:3002/metrics) |
+| Payment Service | [health](http://localhost:3003/health) |
 
 | Tool | URL |
 |------|-----|
@@ -88,29 +164,17 @@ open http://localhost:3001/api-docs
 | Jaeger | http://localhost:16686 |
 | cAdvisor | http://localhost:8081 |
 
-Settings live in `.env` (never committed). `.env.example` is the template.
+Settings live in `.env` files, which are never committed.
 
-## Order Service in Docker
+## Known limits
 
-Start the Product Service first (see above) and the Payment Service (`cd microservices/payment-service && npm install && npm start`), then:
-
-```bash
-# 1. Create the order database (first time only)
-docker exec observable-shop-db psql -U postgres -c "CREATE DATABASE order_db;"
-docker exec -i observable-shop-db psql -U postgres -d order_db < database/migrations/002-initial-orders-table.sql
-
-# 2. Put DB_PASSWORD=<your Postgres password> into a .env file in the project root
-
-# 3. Build the image and start
-docker build -t order-service:1.0 ./microservices/order-service
-docker compose -f docker-compose.stack.yml -f docker-compose.order.yml up -d
-
-curl http://localhost:3002/health
-```
-
-Metrics are at `http://localhost:3002/metrics` (`http_requests_total`, `orders_created_total`). The counters start at zero when the service restarts.
-
-Known limits: the stock endpoints have no authentication, returning stock on errors was tested only with stand-in functions, the rollback when saving an order fails is not tested, and if the Payment Service cannot be reached the order stays PENDING without a retry. There are no automated tests or CI yet.
+- The stock and payment endpoints have no authentication
+- Payments are simulated and kept in memory
+- If the Payment Service cannot be reached, the order stays PENDING and there is no retry
+- Returning stock on errors was tested only with stand-in functions
+- The rollback when saving an order fails is not tested
+- The Order Service counters start at zero when it restarts
+- There are no automated tests or CI yet
 
 ## Repository layout
 
@@ -118,6 +182,7 @@ Known limits: the stock endpoints have no authentication, returning stock on err
     microservices/order-service     working service
     microservices/payment-service   started, simulated payments
     observability/prometheus        Prometheus settings
+    docs/                           architecture diagram
     database/migrations/            products and orders tables
     docker-compose.stack.yml        the local stack
     docker-compose.order.yml        Order Service container
@@ -130,10 +195,10 @@ Known limits: the stock endpoints have no authentication, returning stock on err
 This project runs locally for development. It is **not ready to be exposed to the internet**.
 
 **In place today**
-- Input validation on requests (express-validator in the Product Service, checks in the Order Service)
+- Input validation on requests (express-validator in the Product Service, checks in the Order and Payment Services)
 - Parameterized SQL queries
 - Security headers with helmet (Product Service only)
-- Both Docker images run as a non-root user
+- All three Dockerfiles use a non-root user
 - `.env` files are not committed
 
 **Missing today**
@@ -160,10 +225,10 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 ### Phase 2: Service communication (Week 2)
 - [x] Order Service
-- [ ] Payment Service
+- [ ] Payment Service (simulated payments work; no database yet)
 - [ ] REST calls between services, with error handling and retries
 - [ ] RabbitMQ for asynchronous messages
-- [ ] Full flow: Product, Order, Payment
+- [x] Full flow: Product, Order, Payment (with simulated payments)
 
 ### Phase 3: Kubernetes (Week 3)
 - [ ] Namespaces, ConfigMaps, Deployments, Services, Ingress
@@ -193,7 +258,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 | Service | Node.js, Express | in use |
 | Database | PostgreSQL | in use |
 | Containers | Docker, Docker Compose | in use |
-| Metrics | Prometheus, Grafana | in use, both services, machine and containers scraped |
+| Metrics | Prometheus, Grafana | in use: Product and Order Service, machine and containers scraped |
 | Logs | Elasticsearch, Kibana | stack running, shipping planned |
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | planned |
