@@ -15,7 +15,7 @@ A microservices portfolio project with Prometheus and Grafana monitoring, built 
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
-| Payment Service (Node.js/Express) | **Started.** Health endpoint only, no payment logic yet |
+| Payment Service (Node.js/Express) | **Started.** Simulated payments kept in memory (no real money). Not yet called by the Order Service |
 | API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Week 6) |
@@ -116,7 +116,7 @@ Known limits: the stock endpoints have no authentication, returning stock on err
 
     microservices/product-service   working service
     microservices/order-service     working service
-    microservices/payment-service   started, health endpoint only
+    microservices/payment-service   started, simulated payments
     observability/prometheus        Prometheus settings
     database/migrations/            products and orders tables
     docker-compose.stack.yml        the local stack
