@@ -11,6 +11,7 @@ services:
       DB_USER: postgres
       DB_PASSWORD: ${DB_PASSWORD}
       PRODUCT_SERVICE_URL: http://host.docker.internal:3001
+      PAYMENT_SERVICE_URL: http://host.docker.internal:3003
     ports:
       - "3002:3002"
     depends_on:

@@ -15,7 +15,7 @@ A microservices portfolio project with Prometheus and Grafana monitoring, built 
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
-| Payment Service (Node.js/Express) | **Started.** Simulated payments kept in memory (no real money). Not yet called by the Order Service |
+| Payment Service (Node.js/Express) | **Started.** Simulated payments kept in memory (no real money). Called by the Order Service when an order is created |
 | API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Week 6) |
@@ -51,7 +51,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 |-----------------|--------|
 | `GET /api/orders` | list orders |
 | `GET /api/orders/:id` | one order |
-| `POST /api/orders` | create: checks the product and reduces its stock |
+| `POST /api/orders` | create: checks the product, reduces its stock and asks for payment (CONFIRMED or CANCELLED) |
 | `PUT /api/orders/:id` | change the status; cancelling gives the stock back |
 | `DELETE /api/orders/:id` | delete; a pending or confirmed order gives the stock back first |
 | `GET /health` | liveness |
@@ -92,7 +92,7 @@ Settings live in `.env` (never committed). `.env.example` is the template.
 
 ## Order Service in Docker
 
-Start the Product Service first (see above), then:
+Start the Product Service first (see above) and the Payment Service (`cd microservices/payment-service && npm install && npm start`), then:
 
 ```bash
 # 1. Create the order database (first time only)
@@ -110,7 +110,7 @@ curl http://localhost:3002/health
 
 Metrics are at `http://localhost:3002/metrics` (`http_requests_total`, `orders_created_total`). The counters start at zero when the service restarts.
 
-Known limits: the stock endpoints have no authentication, returning stock on errors was tested only with stand-in functions, and the rollback when saving an order fails is not tested. There are no automated tests or CI yet.
+Known limits: the stock endpoints have no authentication, returning stock on errors was tested only with stand-in functions, the rollback when saving an order fails is not tested, and if the Payment Service cannot be reached the order stays PENDING without a retry. There are no automated tests or CI yet.
 
 ## Repository layout
 

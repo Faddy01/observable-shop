@@ -2,6 +2,7 @@ const express = require('express');
 const { validate: isUuid } = require('uuid');
 const Order = require('../models/order');
 const { getProduct, reduceStock, restoreStock } = require('../services/productService');
+const { createPayment } = require('../services/paymentService');
 
 const router = express.Router();
 const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'CANCELLED'];
@@ -75,7 +76,19 @@ router.post('/', async (req, res, next) => {
       await restoreStock(product_id, quantity);
       throw err;
     }
-    res.status(201).json(order);
+
+    let payment;
+    try {
+      payment = await createPayment(order.id, Number(order.total_price));
+    } catch (err) {
+      // Payment Service not reachable: the order stays PENDING and keeps its stock
+      console.error(`Payment failed to start: ${err.message}`);
+      return res.status(201).json(order);
+    }
+    const updated = payment.status === 'SUCCESS'
+      ? await Order.updateStatus(order.id, 'CONFIRMED', 'PENDING')
+      : await cancelOrder(order);
+    res.status(201).json(updated || order);
   } catch (err) {
     next(err);
   }
