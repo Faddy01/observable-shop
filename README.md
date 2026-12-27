@@ -103,6 +103,16 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 | `GET /health`, `/ready` | liveness; ready only if the database answers |
 | `GET /metrics` | Prometheus metrics |
 
+## Tested by hand
+
+Checked against the running Payment Service on 27 December 2026. These are manual checks with curl, not automated tests.
+
+| Check | Result |
+|-------|--------|
+| Two requests for the same order, sent at the same time | one `201` and one `200`, both with the same payment id |
+| Restart the Payment Service, then read the payment | `200`, the payment is still there |
+| Same order again with a different amount | `409`, the request is refused |
+
 ## Run it locally
 
 Prerequisites: Docker Desktop or OrbStack (the setup uses `host.docker.internal`, which plain Linux Docker does not provide by default), and Node.js 18 or newer.
