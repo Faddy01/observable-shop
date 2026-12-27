@@ -9,8 +9,14 @@ const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'CANCELLED'];
 
 // Orders in these states still hold stock in the Product Service
 const HOLDS_STOCK = ['PENDING', 'CONFIRMED'];
-// SHIPPED and CANCELLED are final: the status cannot change any more
-const FINAL_STATUSES = ['SHIPPED', 'CANCELLED'];
+// Status changes allowed by hand. CONFIRMED is set only by a successful payment.
+// SHIPPED and CANCELLED are final.
+const ALLOWED_CHANGES = {
+  PENDING: ['CANCELLED'],
+  CONFIRMED: ['SHIPPED', 'CANCELLED'],
+  SHIPPED: [],
+  CANCELLED: [],
+};
 
 // Mark the order as cancelled and give its stock back.
 // Returns null if another request changed the order first.
@@ -103,8 +109,8 @@ router.put('/:id', async (req, res, next) => {
     const current = await Order.findById(req.params.id);
     if (!current) return res.status(404).json({ error: 'Order not found' });
     if (current.status === status) return res.json(current);
-    if (FINAL_STATUSES.includes(current.status)) {
-      return res.status(409).json({ error: `A ${current.status} order cannot be changed` });
+    if (!(ALLOWED_CHANGES[current.status] || []).includes(status)) {
+      return res.status(409).json({ error: `A ${current.status} order cannot become ${status}` });
     }
     const order = status === 'CANCELLED'
       ? await cancelOrder(current)

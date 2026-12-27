@@ -88,7 +88,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 | `GET /api/orders` | list orders |
 | `GET /api/orders/:id` | one order |
 | `POST /api/orders` | create: checks the product, reduces its stock and asks for payment (CONFIRMED or CANCELLED) |
-| `PUT /api/orders/:id` | change the status; cancelling gives the stock back |
+| `PUT /api/orders/:id` | change the status: PENDING to CANCELLED, CONFIRMED to SHIPPED or CANCELLED (else 409); CONFIRMED comes only from payment |
 | `DELETE /api/orders/:id` | delete; a pending or confirmed order gives the stock back first |
 | `GET /health` | liveness |
 | `GET /metrics` | Prometheus metrics |
@@ -171,7 +171,7 @@ Settings live in `.env` files, which are never committed.
 - The stock and payment endpoints have no authentication
 - Payments are simulated and kept in memory
 - `/ready` always answers READY; it does not check the database
-- If the Payment Service cannot be reached, the order stays PENDING and there is no retry
+- If the Payment Service cannot be reached, the order stays PENDING, there is no retry, and it can only be cancelled
 - Returning stock on errors was tested only with stand-in functions
 - The rollback when saving an order fails is not tested
 - The Order Service counters start at zero when it restarts
