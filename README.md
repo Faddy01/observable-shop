@@ -170,6 +170,7 @@ Settings live in `.env` files, which are never committed.
 
 - The stock and payment endpoints have no authentication
 - Payments are simulated and kept in memory
+- Sending the same order twice creates two orders (no idempotency key)
 - `/ready` always answers READY; it does not check the database
 - If the Payment Service cannot be reached, the order stays PENDING, there is no retry, and it can only be cancelled
 - Returning stock on errors was tested only with stand-in functions
@@ -272,4 +273,4 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 MIT, see the [LICENSE](LICENSE) file.
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
