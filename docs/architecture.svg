@@ -20,6 +20,8 @@ text{text-anchor:middle}
 <path class="flow" d="M700 66 C700 100 720 112 750 112" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
 <path class="flow" d="M920 66 C920 78 905 80 885 84" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
 <path class="flow" d="M930 130 L1000 130" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
+<path class="flow" d="M590 505 C690 505 660 345 760 340" stroke="#3fb950" marker-end="url(#m3fb950)"/>
+<path class="flow" d="M590 495 C660 495 660 160 750 155" stroke="#ff7b72" marker-end="url(#mff7b72)"/>
 <path class="plan" d="M100 310 C100 220 130 120 190 120" marker-end="url(#mp)"/>
 <path class="plan" d="M290 140 C340 160 340 185 390 190" marker-end="url(#mp)"/>
 <path class="plan" d="M270 150 C270 320 320 340 390 348" marker-end="url(#mp)"/>
@@ -56,7 +58,7 @@ text{text-anchor:middle}
 <path d="M760 265L770 255H940L930 265Z" fill="#1f6feb" stroke="#ffffff" stroke-opacity=".35"/><path d="M930 265L940 255V335L930 345Z" fill="#113d81"/>
 <rect x="760" y="265" width="170" height="80" fill="#1858bc" stroke="#ffffff" stroke-opacity=".3"/>
 <text x="845.0" y="302.0" font-size="17" font-weight="600" fill="#ffffff">PostgreSQL</text>
-<text x="845.0" y="322.0" font-size="13" fill="#ffffff" opacity=".85">product_db · order_db</text>
+<text x="845.0" y="322.0" font-size="13" fill="#ffffff" opacity=".85">product · order · payment db</text>
 <rect class="glow" x="746" y="91" width="188" height="78" rx="6" fill="none" stroke="#c93c37" stroke-width="4"/>
 <path d="M750 95L760 85H940L930 95Z" fill="#c93c37" stroke="#ffffff" stroke-opacity=".35"/><path d="M930 95L940 85V155L930 165Z" fill="#6e211e"/>
 <rect x="750" y="95" width="180" height="70" fill="#a0302c" stroke="#ffffff" stroke-opacity=".3"/>
