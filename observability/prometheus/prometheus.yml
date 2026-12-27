@@ -20,3 +20,6 @@ scrape_configs:
   - job_name: 'order-service'
     static_configs:
       - targets: ['order-service:3002']
+  - job_name: 'payment-service'
+    static_configs:
+      - targets: ['payment-service:3003']

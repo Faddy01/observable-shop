@@ -20,11 +20,11 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Product Service (Node.js/Express) | **Working.** 5 CRUD endpoints, validation, Swagger docs, PostgreSQL, structured logs, Prometheus metrics |
 | Docker image of the Product Service | **Working.** Multi-stage build, non-root user, healthcheck |
 | Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger, Node Exporter, cAdvisor |
-| Prometheus scraping the services | **Working.** Product Service (from the host) and Order Service (container) |
+| Prometheus scraping the services | **Working.** Product Service (from the host), Order and Payment Services (containers) |
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
-| Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Runs with npm; its Dockerfile is not tested yet |
+| Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Week 6) |
@@ -97,9 +97,10 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 
 | Method and path | Action |
 |-----------------|--------|
-| `POST /api/payments` | simulated payment: SUCCESS up to 10000, FAILED above |
+| `POST /api/payments` | simulated payment: SUCCESS up to 10000, FAILED above; one per order (a repeat returns the first, another amount gets 409) |
 | `GET /api/payments/:id` | one payment |
-| `GET /health` | liveness |
+| `GET /health`, `/ready` | liveness; ready only if the database answers |
+| `GET /metrics` | Prometheus metrics |
 
 ## Run it locally
 
@@ -132,15 +133,16 @@ npm start
 
 **4. Start the Payment Service** (second terminal, from the project folder)
 
+Put `DB_PASSWORD=<your Postgres password>` into a `.env` file in the project root, then:
+
 ```bash
-cd microservices/payment-service
-npm install
-DB_PASSWORD=<your Postgres password> npm start
+docker build -t payment-service:1.0 ./microservices/payment-service
+docker compose -f docker-compose.stack.yml -f docker-compose.payment.yml up -d
 ```
 
 **5. Start the Order Service** (third terminal, from the project folder)
 
-Put `DB_PASSWORD=<your Postgres password>` into a `.env` file in the project root, then:
+With the same `.env` file:
 
 ```bash
 docker build -t order-service:1.0 ./microservices/order-service
@@ -155,7 +157,7 @@ These work on your own machine after the steps above.
 |---------|-------|
 | Product Service | [Swagger UI](http://localhost:3001/api-docs) · [health](http://localhost:3001/health) · [products](http://localhost:3001/api/products) · [metrics](http://localhost:3001/metrics) |
 | Order Service | [orders](http://localhost:3002/api/orders) · [health](http://localhost:3002/health) · [metrics](http://localhost:3002/metrics) |
-| Payment Service | [health](http://localhost:3003/health) |
+| Payment Service | [health](http://localhost:3003/health) · [metrics](http://localhost:3003/metrics) |
 
 | Tool | URL |
 |------|-----|
@@ -190,6 +192,7 @@ Settings live in `.env` files, which are never committed.
     database/migrations/            products, orders and payments tables
     docker-compose.stack.yml        the local stack
     docker-compose.order.yml        Order Service container
+    docker-compose.payment.yml      Payment Service container
     docker-compose.node.yml         Node Exporter
     docker-compose.cadvisor.yml     cAdvisor
     status-dashboard.sh             shows which containers are up
@@ -229,7 +232,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 ### Phase 2: Service communication (Week 2)
 - [x] Order Service
-- [ ] Payment Service (simulated payments saved in PostgreSQL; Docker and metrics still to do)
+- [x] Payment Service (simulated, saved in PostgreSQL, in a container, with metrics)
 - [ ] REST calls between services, with error handling and retries
 - [ ] RabbitMQ for asynchronous messages
 - [x] Full flow: Product, Order, Payment (with simulated payments)
@@ -239,7 +242,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 - [ ] Deploy to Minikube
 
 ### Phase 4: Metrics (Week 4)
-- [ ] Connect Prometheus to every service (Product and Order Service done)
+- [x] Connect Prometheus to every service (Product, Order and Payment)
 - [ ] Grafana dashboards and alert rules
 
 ### Phase 5: Logs and traces (Week 5)
@@ -262,7 +265,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 | Service | Node.js, Express | in use |
 | Database | PostgreSQL | in use |
 | Containers | Docker, Docker Compose | in use |
-| Metrics | Prometheus, Grafana | in use: Product and Order Service, machine and containers scraped |
+| Metrics | Prometheus, Grafana | in use: all three services, machine and containers scraped |
 | Logs | Elasticsearch, Kibana | stack running, shipping planned |
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | planned |

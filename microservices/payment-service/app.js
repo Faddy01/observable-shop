@@ -1,11 +1,34 @@
 const express = require('express');
+const client = require('prom-client');
 const pool = require('./config/database');
 const Payment = require('./models/payment');
 
 const app = express();
 const PORT = process.env.PORT || 3003;
 
+// Prometheus metrics
+client.collectDefaultMetrics();
+const httpRequests = new client.Counter({
+  name: 'http_requests_total',
+  help: 'Total number of HTTP requests',
+  labelNames: ['method', 'route', 'status_code'],
+});
+const paymentsCreated = new client.Counter({
+  name: 'payments_created_total',
+  help: 'Total number of new payments',
+  labelNames: ['status'],
+});
+
 app.use(express.json());
+
+app.use((req, res, next) => {
+  res.on('finish', () => {
+    if (req.path === '/metrics') return;
+    const route = req.route ? req.route.path : 'unknown';
+    httpRequests.inc({ method: req.method, route, status_code: res.statusCode });
+  });
+  next();
+});
 
 // Payments are simulated: no real money and no payment provider.
 // They are saved in payment_db.
@@ -22,7 +45,10 @@ app.post('/api/payments', async (req, res) => {
   try {
     const rounded = Math.round(amount * 100) / 100;
     const payment = await Payment.create(order_id, rounded, rounded <= LIMIT ? 'SUCCESS' : 'FAILED');
-    if (payment) return res.status(201).json(payment);
+    if (payment) {
+      paymentsCreated.inc({ status: payment.status });
+      return res.status(201).json(payment);
+    }
 
     // One payment per order: a repeated request gets the first payment back
     const existing = await Payment.findByOrderId(order_id);
@@ -49,6 +75,11 @@ app.get('/api/payments/:id', async (req, res) => {
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'payment-service' });
+});
+
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.end(await client.register.metrics());
 });
 
 // Ready only if the database answers
