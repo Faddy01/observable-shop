@@ -63,6 +63,20 @@ sequenceDiagram
 
 A missing product gives 404, too little stock gives 409, and bad input gives 400.
 
+### When a service does not answer
+
+Every call has a 3 second timeout and at most 3 attempts, with a longer wait each time (200 ms, then 400 ms).
+
+| Call | Retried when | Why |
+|------|--------------|-----|
+| Get product | no answer or server error | reading changes nothing |
+| Create payment | no answer or server error | the Payment Service keeps one payment per order |
+| Reduce or restore stock | only if the request never arrived | repeating it could change the stock twice |
+
+If the Product Service stays unavailable, the Order Service answers `503`. If the Payment Service stays unavailable, the order stays `PENDING`.
+
+Known gap: if a stock request times out after it arrived, the Order Service cannot know whether the stock changed.
+
 ## API
 
 ### Product Service (port 3001)
@@ -244,7 +258,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 ### Phase 2: Service communication (Week 2)
 - [x] Order Service
 - [x] Payment Service (simulated, saved in PostgreSQL, in a container, with metrics)
-- [ ] REST calls between services, with error handling and retries
+- [x] REST calls between services, with error handling and retries
 - [ ] RabbitMQ for asynchronous messages
 - [x] Full flow: Product, Order, Payment (with simulated payments)
 

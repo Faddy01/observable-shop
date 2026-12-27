@@ -44,6 +44,10 @@ app.use('/api/orders', ordersRouter);
 
 app.use((err, req, res, next) => {
   console.error(err.message);
+  // Another service is down or broken: say so instead of a general 500
+  if (err.isAxiosError && (!err.response || err.response.status >= 500)) {
+    return res.status(503).json({ error: 'A required service is not available, try again later' });
+  }
   res.status(500).json({ error: 'Internal server error' });
 });
 
