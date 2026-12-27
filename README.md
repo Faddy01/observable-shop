@@ -24,7 +24,7 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
-| Payment Service (Node.js/Express) | **Working, simulated.** Payments are kept in memory (no real money). Called by the Order Service. Runs with npm; its Dockerfile is not tested yet |
+| Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Runs with npm; its Dockerfile is not tested yet |
 | API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Week 6) |
@@ -98,7 +98,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 | Method and path | Action |
 |-----------------|--------|
 | `POST /api/payments` | simulated payment: SUCCESS up to 10000, FAILED above |
-| `GET /api/payments/:id` | one payment (lost when the service restarts) |
+| `GET /api/payments/:id` | one payment |
 | `GET /health` | liveness |
 
 ## Run it locally
@@ -117,6 +117,8 @@ docker compose -f docker-compose.stack.yml -f docker-compose.node.yml -f docker-
 docker exec -i observable-shop-db psql -U postgres -d product_db < database/migrations/001-initial-products-table.sql
 docker exec observable-shop-db psql -U postgres -c "CREATE DATABASE order_db;"
 docker exec -i observable-shop-db psql -U postgres -d order_db < database/migrations/002-initial-orders-table.sql
+docker exec observable-shop-db psql -U postgres -c "CREATE DATABASE payment_db;"
+docker exec -i observable-shop-db psql -U postgres -d payment_db < database/migrations/003-initial-payments-table.sql
 ```
 
 **3. Start the Product Service** (keep this terminal open)
@@ -133,7 +135,7 @@ npm start
 ```bash
 cd microservices/payment-service
 npm install
-npm start
+DB_PASSWORD=<your Postgres password> npm start
 ```
 
 **5. Start the Order Service** (third terminal, from the project folder)
@@ -169,7 +171,7 @@ Settings live in `.env` files, which are never committed.
 ## Known limits
 
 - The stock and payment endpoints have no authentication
-- Payments are simulated and kept in memory
+- Payments are simulated (no real money)
 - Sending the same order twice creates two orders (no idempotency key)
 - `/ready` always answers READY; it does not check the database
 - If the Payment Service cannot be reached, the order stays PENDING, there is no retry, and it can only be cancelled
@@ -185,7 +187,7 @@ Settings live in `.env` files, which are never committed.
     microservices/payment-service   working, simulated payments
     observability/prometheus        Prometheus settings
     docs/                           architecture diagram
-    database/migrations/            products and orders tables
+    database/migrations/            products, orders and payments tables
     docker-compose.stack.yml        the local stack
     docker-compose.order.yml        Order Service container
     docker-compose.node.yml         Node Exporter
@@ -227,7 +229,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 ### Phase 2: Service communication (Week 2)
 - [x] Order Service
-- [ ] Payment Service (simulated payments work; no database yet)
+- [ ] Payment Service (simulated payments saved in PostgreSQL; Docker and metrics still to do)
 - [ ] REST calls between services, with error handling and retries
 - [ ] RabbitMQ for asynchronous messages
 - [x] Full flow: Product, Order, Payment (with simulated payments)
