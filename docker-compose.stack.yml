@@ -14,6 +14,19 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: observable-rabbitmq
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: shop
+      RABBITMQ_DEFAULT_PASS: shop-dev-password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: observable-pgadmin
@@ -82,3 +95,4 @@ volumes:
   prometheus_data:
   grafana_data:
   elasticsearch_data:
+  rabbitmq_data:

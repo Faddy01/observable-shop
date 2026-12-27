@@ -2,6 +2,7 @@ const express = require('express');
 const client = require('prom-client');
 const pool = require('./config/database');
 const Payment = require('./models/payment');
+const { connect, publish, QUEUES } = require('./config/queue');
 
 const app = express();
 const PORT = process.env.PORT || 3003;
@@ -36,31 +37,45 @@ const LIMIT = 10000;
 const MAX_AMOUNT = 99999999.99;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const validRequest = (orderId, amount) => typeof orderId === 'string' && orderId.length > 0 && orderId.length <= 64
+  && typeof amount === 'number' && amount >= 0.01 && amount <= MAX_AMOUNT;
+
+// Used by the REST call and by the queue. One payment per order.
+async function pay(orderId, amount) {
+  const rounded = Math.round(amount * 100) / 100;
+  const payment = await Payment.create(orderId, rounded, rounded <= LIMIT ? 'SUCCESS' : 'FAILED');
+  if (payment) {
+    paymentsCreated.inc({ status: payment.status });
+    return { code: 201, payment };
+  }
+  // A repeated request gets the first payment back
+  const existing = await Payment.findByOrderId(orderId);
+  return { code: existing.amount === rounded ? 200 : 409, payment: existing };
+}
+
 app.post('/api/payments', async (req, res) => {
   const { order_id, amount } = req.body || {};
-  if (typeof order_id !== 'string' || !order_id || order_id.length > 64
-    || typeof amount !== 'number' || !(amount >= 0.01 && amount <= MAX_AMOUNT)) {
+  if (!validRequest(order_id, amount)) {
     return res.status(400).json({ error: 'order_id and a positive amount are required' });
   }
   try {
-    const rounded = Math.round(amount * 100) / 100;
-    const payment = await Payment.create(order_id, rounded, rounded <= LIMIT ? 'SUCCESS' : 'FAILED');
-    if (payment) {
-      paymentsCreated.inc({ status: payment.status });
-      return res.status(201).json(payment);
-    }
-
-    // One payment per order: a repeated request gets the first payment back
-    const existing = await Payment.findByOrderId(order_id);
-    if (existing.amount !== rounded) {
-      return res.status(409).json({ error: 'This order already has a payment with another amount' });
-    }
-    res.status(200).json(existing);
+    const { code, payment } = await pay(order_id, amount);
+    if (code === 409) return res.status(409).json({ error: 'This order already has a payment with another amount' });
+    res.status(code).json(payment);
   } catch (err) {
     console.error(`Create payment failed: ${err.message}`);
     res.status(500).json({ error: 'Could not save the payment' });
   }
 });
+
+// A payment request that waited in the queue. Throwing puts it back.
+async function handlePaymentRequest({ order_id, amount }) {
+  if (!validRequest(order_id, amount)) return console.error('Invalid payment request dropped');
+  const { code, payment } = await pay(order_id, amount);
+  if (code === 409) return console.error(`Payment request for order ${order_id} dropped: another amount`);
+  await publish(QUEUES.results, { order_id, status: payment.status });
+  console.log(`Queued payment for order ${order_id}: ${payment.status}`);
+}
 
 app.get('/api/payments/:id', async (req, res) => {
   try {
@@ -94,4 +109,5 @@ app.get('/ready', async (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Payment Service running on port ${PORT}`);
+  connect(QUEUES.requests, handlePaymentRequest);
 });

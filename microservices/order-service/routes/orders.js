@@ -3,6 +3,8 @@ const { validate: isUuid } = require('uuid');
 const Order = require('../models/order');
 const { getProduct, reduceStock, restoreStock } = require('../services/productService');
 const { createPayment } = require('../services/paymentService');
+const { publish, QUEUES } = require('../services/queue');
+const { temporary } = require('../services/retry');
 
 const router = express.Router();
 const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'CANCELLED'];
@@ -87,8 +89,17 @@ router.post('/', async (req, res, next) => {
     try {
       payment = await createPayment(order.id, Number(order.total_price));
     } catch (err) {
-      // Payment Service not reachable: the order stays PENDING and keeps its stock
+      // Payment Service not reachable: the order stays PENDING and keeps its stock.
+      // The payment request waits in RabbitMQ until the Payment Service takes it.
       console.error(`Payment failed to start: ${err.message}`);
+      if (temporary(err)) {
+        try {
+          await publish(QUEUES.requests, { order_id: order.id, amount: Number(order.total_price) });
+          console.log(`Payment for order ${order.id} is queued`);
+        } catch (queueErr) {
+          console.error(`Payment for order ${order.id} could not be queued: ${queueErr.message}`);
+        }
+      }
       return res.status(201).json(order);
     }
     const updated = payment.status === 'SUCCESS'
@@ -137,4 +148,19 @@ router.delete('/:id', async (req, res, next) => {
   }
 });
 
+// Result of a queued payment, sent back by the Payment Service
+async function applyPaymentResult({ order_id: id, status }) {
+  if (!isUuid(id) || !['SUCCESS', 'FAILED'].includes(status)) return;
+  const order = await Order.findById(id);
+  if (!order || order.status !== 'PENDING') {
+    console.log(`Payment result for order ${id} ignored: the order is not waiting for payment`);
+    return;
+  }
+  const updated = status === 'SUCCESS'
+    ? await Order.updateStatus(id, 'CONFIRMED', 'PENDING')
+    : await cancelOrder(order);
+  if (updated) console.log(`Order ${id} is now ${updated.status}`);
+}
+
 module.exports = router;
+module.exports.applyPaymentResult = applyPaymentResult;

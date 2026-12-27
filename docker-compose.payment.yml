@@ -10,7 +10,9 @@ services:
       DB_NAME: payment_db
       DB_USER: postgres
       DB_PASSWORD: ${DB_PASSWORD}
+      RABBITMQ_URL: amqp://shop:shop-dev-password@rabbitmq:5672
     ports:
       - "3003:3003"
     depends_on:
       - postgres
+      - rabbitmq

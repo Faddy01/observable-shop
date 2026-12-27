@@ -19,13 +19,14 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 |------|-------|
 | Product Service (Node.js/Express) | **Working.** 5 CRUD endpoints, validation, Swagger docs, PostgreSQL, structured logs, Prometheus metrics |
 | Docker image of the Product Service | **Working.** Multi-stage build, non-root user, healthcheck |
-| Local stack (Docker Compose) | **Working.** PostgreSQL, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger, Node Exporter, cAdvisor |
+| Local stack (Docker Compose) | **Working.** PostgreSQL, RabbitMQ, pgAdmin, Prometheus, Grafana, Elasticsearch, Kibana, Jaeger, Node Exporter, cAdvisor |
 | Prometheus scraping the services | **Working.** Product Service (from the host), Order and Payment Services (containers) |
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Project dashboard in Grafana | **Working.** Five panels (requests, orders, payments), saved in `observability/grafana/observable-shop-dashboard.json`. Imported by hand; Prometheus must be the default data source |
 | Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
+| RabbitMQ | **Working.** If the Payment Service cannot be reached, the payment request waits in a queue and the order is confirmed or cancelled later |
 | API Gateway | Planned |
 | Kubernetes manifests, Helm chart | Planned (Week 3) |
 | Tests, CI/CD workflows | Planned (Week 6) |
@@ -46,6 +47,7 @@ sequenceDiagram
     participant O as Order Service
     participant P as Product Service
     participant Y as Payment Service
+    participant Q as RabbitMQ
     C->>O: POST /api/orders
     O->>P: check product and stock
     O->>P: reduce stock
@@ -57,7 +59,11 @@ sequenceDiagram
         O->>P: restore stock
         O-->>C: 201, order CANCELLED
     else Payment Service not reachable
+        O->>Q: queue payment request
         O-->>C: 201, order stays PENDING
+        Q->>Y: deliver when it is back
+        Y->>Q: payment result
+        Q->>O: confirm or cancel the order
     end
 ```
 
@@ -73,9 +79,25 @@ Every call has a 3 second timeout and at most 3 attempts, with a longer wait eac
 | Create payment | no answer or server error | the Payment Service keeps one payment per order |
 | Reduce or restore stock | only if the request never arrived | repeating it could change the stock twice |
 
-If the Product Service stays unavailable, the Order Service answers `503`. If the Payment Service stays unavailable, the order stays `PENDING`.
+If the Product Service stays unavailable, the Order Service answers `503`. If the Payment Service stays unavailable, the order stays `PENDING` and the payment request goes to RabbitMQ.
 
-Known gap: if a stock request times out after it arrived, the Order Service cannot know whether the stock changed.
+### Asynchronous payment with RabbitMQ
+
+| Queue | From | To |
+|-------|------|----|
+| `payment.requests` | Order Service | Payment Service |
+| `payment.results` | Payment Service | Order Service |
+
+- The queues are durable and the messages persistent, so a waiting request survives a restart of RabbitMQ.
+- A message is removed only after it has been handled. If handling fails, it is tried again after 5 seconds.
+- A message delivered twice does no harm: one payment per order, and only a `PENDING` order changes.
+- Both services reconnect by themselves if the connection to RabbitMQ is lost.
+
+Known gaps:
+- If a stock request times out after it arrived, the Order Service cannot know whether the stock changed.
+- If RabbitMQ is also down when the order is created, the request is not queued and the order stays `PENDING`.
+- If an order is cancelled while its payment waits in the queue, the payment is still recorded (there is no refund step).
+- A message that always fails is retried forever (no dead-letter queue).
 
 ## API
 
@@ -189,6 +211,7 @@ These work on your own machine after the steps above.
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
 | pgAdmin | http://localhost:5050 |
+| RabbitMQ management | http://localhost:15672 (development login in `docker-compose.stack.yml`) |
 | Kibana | http://localhost:5601 |
 | Jaeger | http://localhost:16686 |
 | cAdvisor | http://localhost:8081 |
@@ -201,7 +224,7 @@ Settings live in `.env` files, which are never committed.
 - Payments are simulated (no real money)
 - Sending the same order twice creates two orders (no idempotency key)
 - `/ready` always answers READY; it does not check the database
-- If the Payment Service cannot be reached, the order stays PENDING, there is no retry, and it can only be cancelled
+- If neither the Payment Service nor RabbitMQ can be reached, the order stays PENDING and can only be cancelled
 - Returning stock on errors was tested only with stand-in functions
 - The rollback when saving an order fails is not tested
 - The Order Service counters start at zero when it restarts
@@ -237,7 +260,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 - No login or authorization on any endpoint, including the stock endpoints
 - No HTTPS
 - CORS in the Product Service accepts any origin
-- The local stack uses default development passwords (PostgreSQL, pgAdmin, Grafana)
+- The local stack uses default development passwords (PostgreSQL, pgAdmin, Grafana, RabbitMQ)
 
 **Planned for the AWS deployment (not built yet)**
 - HTTPS on the load balancer
@@ -259,7 +282,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 - [x] Order Service
 - [x] Payment Service (simulated, saved in PostgreSQL, in a container, with metrics)
 - [x] REST calls between services, with error handling and retries
-- [ ] RabbitMQ for asynchronous messages
+- [x] RabbitMQ for asynchronous messages
 - [x] Full flow: Product, Order, Payment (with simulated payments)
 
 ### Phase 3: Kubernetes (Week 3)
@@ -293,7 +316,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 | Metrics | Prometheus, Grafana | in use: all three services, machine and containers scraped |
 | Logs | Elasticsearch, Kibana | stack running, shipping planned |
 | Tracing | Jaeger | stack running, instrumentation planned |
-| Messaging | RabbitMQ | planned |
+| Messaging | RabbitMQ | in use: payment requests and results |
 | Orchestration | Kubernetes, Helm | planned |
 | CI/CD | GitHub Actions | planned |
 | Infrastructure as Code | Terraform | planned |
@@ -303,4 +326,4 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 MIT, see the [LICENSE](LICENSE) file.
 
-Last updated: 27 December 2026
+Last updated: 28 December 2026

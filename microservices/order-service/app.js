@@ -1,6 +1,7 @@
 const express = require('express');
 const client = require('prom-client');
 const ordersRouter = require('./routes/orders');
+const { connect, QUEUES } = require('./services/queue');
 
 const app = express();
 const PORT = process.env.PORT || 3002;
@@ -53,4 +54,5 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`Order Service running on port ${PORT}`);
+  connect(QUEUES.results, ordersRouter.applyPaymentResult);
 });
