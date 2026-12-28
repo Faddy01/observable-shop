@@ -11,7 +11,7 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 
 > **Status: in active development.** Three services run: Product, Order and Payment (payments are simulated). Planned parts are marked as planned. See the status table and the roadmap.
 
-**Contents:** [Status](#current-status) · [Architecture](#architecture) · [Order flow](#how-an-order-flows) · [API](#api) · [Run it locally](#run-it-locally) · [Links](#local-links) · [Security](#security) · [Roadmap](#roadmap)
+**Contents:** [Status](#current-status) · [Architecture](#architecture) · [Order flow](#how-an-order-flows) · [API](#api) · [Run it locally](#run-it-locally) · [Minikube](#run-it-on-minikube) · [Links](#local-links) · [Security](#security) · [Roadmap](#roadmap)
 
 ## Current status
 
@@ -28,7 +28,8 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | RabbitMQ | **Working.** If the Payment Service cannot be reached, the payment request waits in a queue and the order is confirmed or cancelled later |
 | API Gateway | Planned |
-| Kubernetes manifests, Helm chart | Planned (Week 3) |
+| Kubernetes (Minikube) | **In progress.** PostgreSQL, RabbitMQ and the three services run in their own namespace. ConfigMaps, Ingress and monitoring inside the cluster are not there yet |
+| Helm chart | Planned |
 | Tests, CI/CD workflows | Planned (Week 6) |
 
 ## Architecture
@@ -38,6 +39,12 @@ Glowing boxes with moving lines work today. Dashed boxes and lines are planned.
 ![ObservableShop architecture](docs/architecture.svg)
 
 Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their connection to the services is what is still planned.
+
+### Running on Minikube
+
+The same three services, PostgreSQL and RabbitMQ also run in a local Kubernetes cluster. The manifests are in [`kubernetes/`](kubernetes/).
+
+![ObservableShop on Minikube](docs/kubernetes.svg)
 
 ## How an order flows
 
@@ -152,6 +159,7 @@ Checked against the running services on 27 and 28 December 2026. These are manua
 | Create an order while the Payment Service is stopped | `201`, the order stays `PENDING` and the payment is queued |
 | Start the Payment Service again | the order becomes `CONFIRMED` by itself |
 | Restart RabbitMQ while a payment waits in the queue | the request is kept and the order becomes `CONFIRMED` |
+| Create a product and an order inside Minikube | the order is `CONFIRMED` |
 
 ## Run it locally
 
@@ -200,6 +208,41 @@ docker build -t order-service:1.0 ./microservices/order-service
 docker compose -f docker-compose.stack.yml -f docker-compose.order.yml up -d
 ```
 
+## Run it on Minikube
+
+Prerequisites: Docker, Minikube and kubectl. Run these from the project folder. Choose your own passwords.
+
+```bash
+minikube start
+kubectl apply -f kubernetes/namespace.yaml
+kubectl -n observable-shop create secret generic db-secret --from-literal=DB_PASSWORD=<db-password>
+kubectl -n observable-shop create secret generic mq-secret --from-literal=USER=shop \
+  --from-literal=PASSWORD=<mq-password> --from-literal=URL=amqp://shop:<mq-password>@rabbitmq:5672
+kubectl apply -f kubernetes/postgres.yaml -f kubernetes/rabbitmq.yaml
+kubectl -n observable-shop rollout status deployment/postgres
+```
+
+Create the databases and tables (first time only):
+
+```bash
+for pair in product_db:001-initial-products-table order_db:002-initial-orders-table payment_db:003-initial-payments-table; do
+  db=${pair%%:*}
+  kubectl -n observable-shop exec deploy/postgres -- psql -U postgres -c "CREATE DATABASE $db;"
+  kubectl -n observable-shop exec -i deploy/postgres -- psql -U postgres -d $db < database/migrations/${pair#*:}.sql
+done
+```
+
+Build the images, load them into Minikube and start the services:
+
+```bash
+for s in product order payment; do
+  docker build -t $s-service:1.0 ./microservices/$s-service
+  minikube image load $s-service:1.0
+  kubectl apply -f kubernetes/$s-service.yaml
+done
+kubectl -n observable-shop get pods
+```
+
 ## Local links
 
 These work on your own machine after the steps above.
@@ -232,6 +275,8 @@ Settings live in `.env` files, which are never committed.
 - Returning stock on errors was tested only with stand-in functions
 - The rollback when saving an order fails is not tested
 - The Order Service counters start at zero when it restarts
+- In Minikube there is no Ingress, so the services are reachable only inside the cluster unless a port is forwarded
+- Prometheus and Grafana do not run inside Minikube yet
 - There are no automated tests or CI yet
 
 ## Repository layout
@@ -240,7 +285,8 @@ Settings live in `.env` files, which are never committed.
     microservices/order-service     working service
     microservices/payment-service   working, simulated payments
     observability/prometheus        Prometheus settings
-    docs/                           architecture diagram
+    kubernetes/                     Minikube manifests
+    docs/                           architecture diagrams
     database/migrations/            products, orders and payments tables
     docker-compose.stack.yml        the local stack
     docker-compose.order.yml        Order Service container
@@ -290,8 +336,9 @@ This project runs locally for development. It is **not ready to be exposed to th
 - [x] Full flow: Product, Order, Payment (with simulated payments)
 
 ### Phase 3: Kubernetes (Week 3)
-- [ ] Namespaces, ConfigMaps, Deployments, Services, Ingress
-- [ ] Deploy to Minikube
+- [x] Namespace, Deployments, StatefulSet, Services and Secrets
+- [x] Deploy to Minikube
+- [ ] ConfigMaps and Ingress
 
 ### Phase 4: Metrics (Week 4)
 - [x] Connect Prometheus to every service (Product, Order and Payment)
@@ -321,7 +368,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 | Logs | Elasticsearch, Kibana | stack running, shipping planned |
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | in use: payment requests and results |
-| Orchestration | Kubernetes, Helm | planned |
+| Orchestration | Kubernetes, Helm | Kubernetes in use on Minikube; Helm planned |
 | CI/CD | GitHub Actions | planned |
 | Infrastructure as Code | Terraform | planned |
 | Cloud | AWS (EKS) | planned |

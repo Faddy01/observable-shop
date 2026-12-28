@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<style>text{text-anchor:middle}</style><rect width="1000" height="590" rx="16" fill="#0d1117"/><defs>
+<marker id="a3fb950" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker>
+<marker id="aff7b72" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7b72"/></marker>
+<marker id="af0883e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0883e"/></marker>
+<marker id="aa371f7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a371f7"/></marker>
+</defs><text x="500" y="34" fill="#e6edf3" font-size="20" font-weight="600">Running on Minikube</text>
+<rect x="24" y="52" width="952" height="514" rx="14" fill="none" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="175" y="76" fill="#58a6ff" font-size="14">namespace: observable-shop</text>
+<path d="M390 135 L270 135" fill="none" stroke="#a371f7" stroke-width="2.5" marker-end="url(#aa371f7)"/>
+<text x="330" y="126" fill="#9aa4b2" font-size="12">product, stock</text>
+<path d="M610 135 L730 135" fill="none" stroke="#a371f7" stroke-width="2.5" marker-end="url(#aa371f7)"/>
+<text x="670" y="126" fill="#9aa4b2" font-size="12">payment</text>
+<path d="M160 170 C160 300 340 290 395 390" fill="none" stroke="#3fb950" stroke-width="2.5" marker-end="url(#a3fb950)"/>
+<path d="M470 170 L470 390" fill="none" stroke="#3fb950" stroke-width="2.5" marker-end="url(#a3fb950)"/>
+<path d="M790 170 C740 300 620 290 545 390" fill="none" stroke="#3fb950" stroke-width="2.5" marker-end="url(#a3fb950)"/>
+<path d="M560 170 C560 240 750 270 750 390" fill="none" stroke="#ff7b72" stroke-width="2.5" marker-end="url(#aff7b72)"/>
+<path d="M850 170 L850 390" fill="none" stroke="#ff7b72" stroke-width="2.5" marker-end="url(#aff7b72)"/>
+<text x="700" y="238" fill="#ff7b72" font-size="12">queues</text>
+<path d="M470 460 L470 496" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#af0883e)"/>
+<path d="M800 460 L800 496" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#af0883e)"/>
+<rect x="50" y="100" width="220" height="70" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/><text x="160.0" y="128" fill="#e6edf3" font-size="17" font-weight="600">product-service</text><text x="160.0" y="150" fill="#9aa4b2" font-size="13">Deployment · Service :3001</text>
+<rect x="390" y="100" width="220" height="70" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/><text x="500.0" y="128" fill="#e6edf3" font-size="17" font-weight="600">order-service</text><text x="500.0" y="150" fill="#9aa4b2" font-size="13">Deployment · Service :3002</text>
+<rect x="730" y="100" width="220" height="70" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/><text x="840.0" y="128" fill="#e6edf3" font-size="17" font-weight="600">payment-service</text><text x="840.0" y="150" fill="#9aa4b2" font-size="13">Deployment · Service :3003</text>
+<rect x="360" y="390" width="220" height="70" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/><text x="470.0" y="418" fill="#e6edf3" font-size="17" font-weight="600">postgres</text><text x="470.0" y="440" fill="#9aa4b2" font-size="13">Deployment · Service :5432</text>
+<rect x="690" y="390" width="220" height="70" rx="10" fill="#161b22" stroke="#ff7b72" stroke-width="2"/><text x="800.0" y="418" fill="#e6edf3" font-size="17" font-weight="600">rabbitmq</text><text x="800.0" y="440" fill="#9aa4b2" font-size="13">StatefulSet · Service :5672</text>
+<rect x="360" y="496" width="220" height="60" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="2"/><text x="470.0" y="524" fill="#e6edf3" font-size="17" font-weight="600">disk (PVC, 1 Gi)</text><text x="470.0" y="546" fill="#9aa4b2" font-size="13">three databases</text>
+<rect x="690" y="496" width="220" height="60" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="2"/><text x="800.0" y="524" fill="#e6edf3" font-size="17" font-weight="600">disk (PVC, 1 Gi)</text><text x="800.0" y="546" fill="#9aa4b2" font-size="13">queued messages</text>
+<text x="175" y="515" fill="#9aa4b2" font-size="13">One replica each.</text>
+<text x="175" y="535" fill="#9aa4b2" font-size="13">Passwords come from Secrets.</text>
+</svg>
