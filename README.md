@@ -141,13 +141,17 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 
 ## Tested by hand
 
-Checked against the running Payment Service on 27 December 2026. These are manual checks with curl, not automated tests.
+Checked against the running services on 27 and 28 December 2026. These are manual checks with curl, not automated tests.
 
 | Check | Result |
 |-------|--------|
 | Two requests for the same order, sent at the same time | one `201` and one `200`, both with the same payment id |
 | Restart the Payment Service, then read the payment | `200`, the payment is still there |
 | Same order again with a different amount | `409`, the request is refused |
+| Create an order while the Product Service is stopped | 3 attempts, then `503` |
+| Create an order while the Payment Service is stopped | `201`, the order stays `PENDING` and the payment is queued |
+| Start the Payment Service again | the order becomes `CONFIRMED` by itself |
+| Restart RabbitMQ while a payment waits in the queue | the request is kept and the order becomes `CONFIRMED` |
 
 ## Run it locally
 
