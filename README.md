@@ -148,7 +148,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 
 ## Tested by hand
 
-Checked against the running services on 27 and 28 December 2026. These are manual checks with curl, not automated tests.
+Checked against the running services on 27 and 28 December 2026. These are manual checks from the command line, not automated tests.
 
 | Check | Result |
 |-------|--------|
@@ -270,7 +270,7 @@ Settings live in `.env` files, which are never committed.
 - The stock and payment endpoints have no authentication
 - Payments are simulated (no real money)
 - Sending the same order twice creates two orders (no idempotency key)
-- `/ready` always answers READY; it does not check the database
+- The Product Service `/ready` always answers READY; it does not check the database
 - If neither the Payment Service nor RabbitMQ can be reached, the order stays PENDING and can only be cancelled
 - Returning stock on errors was tested only with stand-in functions
 - The rollback when saving an order fails is not tested
@@ -285,6 +285,7 @@ Settings live in `.env` files, which are never committed.
     microservices/order-service     working service
     microservices/payment-service   working, simulated payments
     observability/prometheus        Prometheus settings
+    observability/grafana           project dashboard (JSON)
     kubernetes/                     Minikube manifests
     docs/                           architecture diagrams
     database/migrations/            products, orders and payments tables
@@ -328,7 +329,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 - [x] Docker image, built and tested
 - [x] Local observability stack in Docker Compose
 
-### Phase 2: Service communication (Week 2)
+### Phase 2: Service communication (Week 2) done
 - [x] Order Service
 - [x] Payment Service (simulated, saved in PostgreSQL, in a container, with metrics)
 - [x] REST calls between services, with error handling and retries
