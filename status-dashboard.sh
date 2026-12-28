@@ -13,7 +13,10 @@ cd ~/observable-shop
 
 # Check each container
 services=(
-  "observable-shop-db:PostgreSQL Database:5432"
+  "observable-shop-db:PostgreSQL Database:5433"
+  "observable-rabbitmq:RabbitMQ:5672"
+  "observable-order-service:Order Service:3002"
+  "observable-payment-service:Payment Service:3003"
   "observable-prometheus:Prometheus Metrics:9090"
   "observable-grafana:Grafana Dashboards:3000"
   "observable-kibana:Kibana Logs:5601"
@@ -45,6 +48,7 @@ echo ""
 echo "🌐 ACCESS THESE URLS:"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "  API Docs:        http://localhost:3001/api-docs"
+echo "  RabbitMQ:        http://localhost:15672"
 echo "  Prometheus:      http://localhost:9090"
 echo "  Grafana:         http://localhost:3000 (admin/admin)"
 echo "  Kibana:          http://localhost:5601"
