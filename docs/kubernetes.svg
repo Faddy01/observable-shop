@@ -1,31 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" font-family="Segoe UI,Helvetica,Arial,sans-serif">
-<style>text{text-anchor:middle}</style><rect width="1000" height="590" rx="16" fill="#0d1117"/><defs>
-<marker id="a3fb950" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker>
-<marker id="aff7b72" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff7b72"/></marker>
-<marker id="af0883e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f0883e"/></marker>
-<marker id="aa371f7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a371f7"/></marker>
-</defs><text x="500" y="34" fill="#e6edf3" font-size="20" font-weight="600">Running on Minikube</text>
-<rect x="24" y="52" width="952" height="514" rx="14" fill="none" stroke="#58a6ff" stroke-width="1.5"/>
-<text x="175" y="76" fill="#58a6ff" font-size="14">namespace: observable-shop</text>
-<path d="M390 135 L270 135" fill="none" stroke="#a371f7" stroke-width="2.5" marker-end="url(#aa371f7)"/>
-<text x="330" y="126" fill="#9aa4b2" font-size="12">product, stock</text>
-<path d="M610 135 L730 135" fill="none" stroke="#a371f7" stroke-width="2.5" marker-end="url(#aa371f7)"/>
-<text x="670" y="126" fill="#9aa4b2" font-size="12">payment</text>
-<path d="M160 170 C160 300 340 290 395 390" fill="none" stroke="#3fb950" stroke-width="2.5" marker-end="url(#a3fb950)"/>
-<path d="M470 170 L470 390" fill="none" stroke="#3fb950" stroke-width="2.5" marker-end="url(#a3fb950)"/>
-<path d="M790 170 C740 300 620 290 545 390" fill="none" stroke="#3fb950" stroke-width="2.5" marker-end="url(#a3fb950)"/>
-<path d="M560 170 C560 240 750 270 750 390" fill="none" stroke="#ff7b72" stroke-width="2.5" marker-end="url(#aff7b72)"/>
-<path d="M850 170 L850 390" fill="none" stroke="#ff7b72" stroke-width="2.5" marker-end="url(#aff7b72)"/>
-<text x="700" y="238" fill="#ff7b72" font-size="12">queues</text>
-<path d="M470 460 L470 496" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#af0883e)"/>
-<path d="M800 460 L800 496" fill="none" stroke="#f0883e" stroke-width="2.5" marker-end="url(#af0883e)"/>
-<rect x="50" y="100" width="220" height="70" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/><text x="160.0" y="128" fill="#e6edf3" font-size="17" font-weight="600">product-service</text><text x="160.0" y="150" fill="#9aa4b2" font-size="13">Deployment · Service :3001</text>
-<rect x="390" y="100" width="220" height="70" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/><text x="500.0" y="128" fill="#e6edf3" font-size="17" font-weight="600">order-service</text><text x="500.0" y="150" fill="#9aa4b2" font-size="13">Deployment · Service :3002</text>
-<rect x="730" y="100" width="220" height="70" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/><text x="840.0" y="128" fill="#e6edf3" font-size="17" font-weight="600">payment-service</text><text x="840.0" y="150" fill="#9aa4b2" font-size="13">Deployment · Service :3003</text>
-<rect x="360" y="390" width="220" height="70" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/><text x="470.0" y="418" fill="#e6edf3" font-size="17" font-weight="600">postgres</text><text x="470.0" y="440" fill="#9aa4b2" font-size="13">Deployment · Service :5432</text>
-<rect x="690" y="390" width="220" height="70" rx="10" fill="#161b22" stroke="#ff7b72" stroke-width="2"/><text x="800.0" y="418" fill="#e6edf3" font-size="17" font-weight="600">rabbitmq</text><text x="800.0" y="440" fill="#9aa4b2" font-size="13">StatefulSet · Service :5672</text>
-<rect x="360" y="496" width="220" height="60" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="2"/><text x="470.0" y="524" fill="#e6edf3" font-size="17" font-weight="600">disk (PVC, 1 Gi)</text><text x="470.0" y="546" fill="#9aa4b2" font-size="13">three databases</text>
-<rect x="690" y="496" width="220" height="60" rx="10" fill="#161b22" stroke="#f0883e" stroke-width="2"/><text x="800.0" y="524" fill="#e6edf3" font-size="17" font-weight="600">disk (PVC, 1 Gi)</text><text x="800.0" y="546" fill="#9aa4b2" font-size="13">queued messages</text>
-<text x="175" y="515" fill="#9aa4b2" font-size="13">One replica each.</text>
-<text x="175" y="535" fill="#9aa4b2" font-size="13">Passwords come from Secrets.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="1200" height="840" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<style>
+.flow{stroke-dasharray:7 7;animation:f 1s linear infinite}
+@keyframes f{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#131a2a"/></linearGradient>
+<marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#58a6ff"/></marker>
+<linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58a6ff" stop-opacity=".22"/><stop offset="1" stop-color="#58a6ff" stop-opacity=".05"/></linearGradient>
+<marker id="mp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a371f7"/></marker>
+<linearGradient id="cp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a371f7" stop-opacity=".22"/><stop offset="1" stop-color="#a371f7" stop-opacity=".05"/></linearGradient>
+<marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb950"/></marker>
+<linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb950" stop-opacity=".22"/><stop offset="1" stop-color="#3fb950" stop-opacity=".05"/></linearGradient>
+<marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7b72"/></marker>
+<linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7b72" stop-opacity=".22"/><stop offset="1" stop-color="#ff7b72" stop-opacity=".05"/></linearGradient>
+<marker id="mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0883e"/></marker>
+<linearGradient id="co" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0883e" stop-opacity=".22"/><stop offset="1" stop-color="#f0883e" stop-opacity=".05"/></linearGradient>
+</defs><rect width="1200" height="840" rx="20" fill="url(#bg)"/>
+<text x="600" y="44" fill="#f0f6fc" font-size="24" font-weight="700" text-anchor="middle" letter-spacing="0">ObservableShop on Minikube</text>
+<text x="600" y="68" fill="#8b949e" font-size="14" font-weight="400" text-anchor="middle" letter-spacing="0">namespace: observable-shop · one replica of each</text>
+<rect x="28" y="168" width="1144" height="100" rx="16" fill="#ffffff" fill-opacity=".025" stroke="#30363d"/>
+<text x="46" y="190" fill="#6e7681" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">ENTRY</text>
+<rect x="28" y="292" width="1144" height="152" rx="16" fill="#ffffff" fill-opacity=".025" stroke="#30363d"/>
+<text x="46" y="314" fill="#6e7681" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">SERVICES</text>
+<rect x="28" y="550" width="1144" height="128" rx="16" fill="#ffffff" fill-opacity=".025" stroke="#30363d"/>
+<text x="46" y="572" fill="#6e7681" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">DATA</text>
+<rect x="28" y="702" width="1144" height="108" rx="16" fill="#ffffff" fill-opacity=".025" stroke="#30363d"/>
+<text x="46" y="724" fill="#6e7681" font-size="11" font-weight="700" text-anchor="start" letter-spacing="2">STORAGE</text>
+<path class="flow" d="M600 130 V182" fill="none" stroke="#58a6ff" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mb)"/>
+<path class="flow" d="M470 218 H254 Q240 218 240 232 V316" fill="none" stroke="#58a6ff" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mb)"/>
+<path class="flow" d="M600 254 V316" fill="none" stroke="#58a6ff" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mb)"/>
+<path class="flow" d="M465 368 H379" fill="none" stroke="#a371f7" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mp)"/>
+<path class="flow" d="M735 368 H821" fill="none" stroke="#a371f7" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mp)"/>
+<path class="flow" d="M200 420 V494 Q200 508 214 508 H276 Q290 508 290 522 V572" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mg)"/>
+<path class="flow" d="M570 420 V478 Q570 492 556 492 H394 Q380 492 380 506 V572" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mg)"/>
+<path class="flow" d="M920 420 V448 Q920 462 906 462 H484 Q470 462 470 476 V572" fill="none" stroke="#3fb950" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mg)"/>
+<path class="flow" d="M630 420 V508 Q630 522 644 522 H786 Q800 522 800 536 V572" fill="none" stroke="#ff7b72" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mr)"/>
+<path class="flow" d="M990 420 V494 Q990 508 976 508 H914 Q900 508 900 522 V572" fill="none" stroke="#ff7b72" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mr)"/>
+<path class="flow" d="M370 656 V722" fill="none" stroke="#f0883e" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mo)"/>
+<path class="flow" d="M850 656 V722" fill="none" stroke="#f0883e" stroke-width="2.2" stroke-linecap="round" marker-end="url(#mo)"/>
+<rect x="525" y="94" width="150" height="36" rx="18" fill="#21262d" stroke="#6e7681"/>
+<text x="600" y="117" fill="#f0f6fc" font-size="14" font-weight="600" text-anchor="middle" letter-spacing="0">Client</text>
+<rect x="470" y="187" width="260" height="72" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="470" y="182" width="260" height="72" rx="14" fill="#161b22"/>
+<rect x="470" y="182" width="260" height="72" rx="14" fill="url(#cb)" stroke="#58a6ff" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="498" y="182" width="204" height="3" fill="#58a6ff"/>
+<rect x="484" y="196.0" width="44" height="44" rx="11" fill="#58a6ff" fill-opacity=".16" stroke="#58a6ff" stroke-opacity=".55"/>
+<g transform="translate(494,206.0)" fill="none" stroke="#58a6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V3h11v19M2 22h20M15 12h7m-3-3 3 3-3 3"/></g>
+<text x="624.0" y="212.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">Ingress</text>
+<text x="624.0" y="234.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">nginx · plain HTTP</text>
+<rect x="105" y="321" width="270" height="104" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="105" y="316" width="270" height="104" rx="14" fill="#161b22"/>
+<rect x="105" y="316" width="270" height="104" rx="14" fill="url(#cp)" stroke="#a371f7" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="133" y="316" width="214" height="3" fill="#a371f7"/>
+<rect x="119" y="346.0" width="44" height="44" rx="11" fill="#a371f7" fill-opacity=".16" stroke="#a371f7" stroke-opacity=".55"/>
+<g transform="translate(129,356.0)" fill="none" stroke="#a371f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></g>
+<text x="264.0" y="362.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">product-service</text>
+<text x="264.0" y="384.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">Deployment · :3001</text>
+<rect x="465" y="321" width="270" height="104" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="465" y="316" width="270" height="104" rx="14" fill="#161b22"/>
+<rect x="465" y="316" width="270" height="104" rx="14" fill="url(#cp)" stroke="#a371f7" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="493" y="316" width="214" height="3" fill="#a371f7"/>
+<rect x="479" y="346.0" width="44" height="44" rx="11" fill="#a371f7" fill-opacity=".16" stroke="#a371f7" stroke-opacity=".55"/>
+<g transform="translate(489,356.0)" fill="none" stroke="#a371f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></g>
+<text x="624.0" y="362.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">order-service</text>
+<text x="624.0" y="384.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">Deployment · :3002</text>
+<rect x="825" y="321" width="270" height="104" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="825" y="316" width="270" height="104" rx="14" fill="#161b22"/>
+<rect x="825" y="316" width="270" height="104" rx="14" fill="url(#cp)" stroke="#a371f7" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="853" y="316" width="214" height="3" fill="#a371f7"/>
+<rect x="839" y="346.0" width="44" height="44" rx="11" fill="#a371f7" fill-opacity=".16" stroke="#a371f7" stroke-opacity=".55"/>
+<g transform="translate(849,356.0)" fill="none" stroke="#a371f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h5"/></g>
+<text x="984.0" y="362.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">payment-service</text>
+<text x="984.0" y="384.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">Deployment · :3003</text>
+<rect x="230" y="577" width="280" height="84" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="230" y="572" width="280" height="84" rx="14" fill="#161b22"/>
+<rect x="230" y="572" width="280" height="84" rx="14" fill="url(#cg)" stroke="#3fb950" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="258" y="572" width="224" height="3" fill="#3fb950"/>
+<rect x="244" y="592.0" width="44" height="44" rx="11" fill="#3fb950" fill-opacity=".16" stroke="#3fb950" stroke-opacity=".55"/>
+<g transform="translate(254,602.0)" fill="none" stroke="#3fb950" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></g>
+<text x="394.0" y="608.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">PostgreSQL</text>
+<text x="394.0" y="630.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">Deployment · :5432</text>
+<rect x="710" y="577" width="280" height="84" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="710" y="572" width="280" height="84" rx="14" fill="#161b22"/>
+<rect x="710" y="572" width="280" height="84" rx="14" fill="url(#cr)" stroke="#ff7b72" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="738" y="572" width="224" height="3" fill="#ff7b72"/>
+<rect x="724" y="592.0" width="44" height="44" rx="11" fill="#ff7b72" fill-opacity=".16" stroke="#ff7b72" stroke-opacity=".55"/>
+<g transform="translate(734,602.0)" fill="none" stroke="#ff7b72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="5" height="10" rx="1.5"/><rect x="9.5" y="7" width="5" height="10" rx="1.5"/><rect x="17" y="7" width="5" height="10" rx="1.5"/></g>
+<text x="874.0" y="608.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">RabbitMQ</text>
+<text x="874.0" y="630.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">StatefulSet · :5672</text>
+<rect x="230" y="727" width="280" height="70" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="230" y="722" width="280" height="70" rx="14" fill="#161b22"/>
+<rect x="230" y="722" width="280" height="70" rx="14" fill="url(#co)" stroke="#f0883e" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="258" y="722" width="224" height="3" fill="#f0883e"/>
+<rect x="244" y="735.0" width="44" height="44" rx="11" fill="#f0883e" fill-opacity=".16" stroke="#f0883e" stroke-opacity=".55"/>
+<g transform="translate(254,745.0)" fill="none" stroke="#f0883e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18M7 17h.01M11 17h.01"/></g>
+<text x="394.0" y="751.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">Volume 1 Gi</text>
+<text x="394.0" y="773.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">three databases</text>
+<rect x="710" y="727" width="280" height="70" rx="14" fill="#000" fill-opacity=".35"/>
+<rect x="710" y="722" width="280" height="70" rx="14" fill="#161b22"/>
+<rect x="710" y="722" width="280" height="70" rx="14" fill="url(#co)" stroke="#f0883e" stroke-opacity=".85" stroke-width="1.5"/>
+<rect x="738" y="722" width="224" height="3" fill="#f0883e"/>
+<rect x="724" y="735.0" width="44" height="44" rx="11" fill="#f0883e" fill-opacity=".16" stroke="#f0883e" stroke-opacity=".55"/>
+<g transform="translate(734,745.0)" fill="none" stroke="#f0883e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18M7 17h.01M11 17h.01"/></g>
+<text x="874.0" y="751.0" fill="#f0f6fc" font-size="17" font-weight="600" text-anchor="middle" letter-spacing="0">Volume 1 Gi</text>
+<text x="874.0" y="773.0" fill="#9aa4b2" font-size="12.5" font-weight="400" text-anchor="middle" letter-spacing="0">queued messages</text>
+<rect x="192.0" y="265" width="96" height="22" rx="11" fill="#0d1117" stroke="#58a6ff" stroke-opacity=".6"/>
+<text x="240" y="280" fill="#c9d1d9" font-size="11.5" font-weight="400" text-anchor="middle" letter-spacing="0">/api/products</text>
+<rect x="557.0" y="274" width="86" height="22" rx="11" fill="#0d1117" stroke="#58a6ff" stroke-opacity=".6"/>
+<text x="600" y="289" fill="#c9d1d9" font-size="11.5" font-weight="400" text-anchor="middle" letter-spacing="0">/api/orders</text>
+<rect x="394.0" y="337" width="54" height="22" rx="11" fill="#0d1117" stroke="#a371f7" stroke-opacity=".6"/>
+<text x="421" y="352" fill="#c9d1d9" font-size="11.5" font-weight="400" text-anchor="middle" letter-spacing="0">stock</text>
+<rect x="757.0" y="337" width="44" height="22" rx="11" fill="#0d1117" stroke="#a371f7" stroke-opacity=".6"/>
+<text x="779" y="352" fill="#c9d1d9" font-size="11.5" font-weight="400" text-anchor="middle" letter-spacing="0">pay</text>
+<rect x="684.0" y="511" width="62" height="22" rx="11" fill="#0d1117" stroke="#ff7b72" stroke-opacity=".6"/>
+<text x="715" y="526" fill="#c9d1d9" font-size="11.5" font-weight="400" text-anchor="middle" letter-spacing="0">queues</text>
+<rect x="908" y="184" width="240" height="68" rx="10" fill="#0d1117" stroke="#30363d" stroke-dasharray="4 4"/>
+<text x="1028" y="212" fill="#c9d1d9" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0">Settings: ConfigMaps</text>
+<text x="1028" y="234" fill="#c9d1d9" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0">Passwords: Secrets</text>
 </svg>
