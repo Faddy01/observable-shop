@@ -17,6 +17,13 @@ spec:
         - name: order-service
           image: order-service:1.0
           imagePullPolicy: Never
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
           ports:
             - containerPort: 3002
           envFrom:
