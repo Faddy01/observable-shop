@@ -24,7 +24,9 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Prometheus scraping the services | **Working.** Product Service (from the host), Order and Payment Services (containers) |
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Project dashboard in Grafana | **Working.** Five panels (requests, orders, payments), saved in `observability/grafana/observable-shop-dashboard.json`. Imported by hand; Prometheus must be the default data source |
-| Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the services yet |
+| Traces (OpenTelemetry, Jaeger) | **Working in Docker Compose.** One order shows up as one trace across the Order, Product and Payment Services, including the database calls |
+| Logs (Filebeat, Elasticsearch, Kibana) | **Working in Docker Compose.** Request logs carry the trace ID, so the logs of one order can be found in Kibana |
+| One-page Grafana dashboard | **Working in Docker Compose.** Service state, requests, container CPU and memory, logs and traces; loaded from files at start |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | RabbitMQ | **Working.** If the Payment Service cannot be reached, the payment request waits in a queue and the order is confirmed or cancelled later |
@@ -40,7 +42,7 @@ Glowing boxes with moving lines work today. Dashed boxes and lines are planned.
 
 ![ObservableShop architecture](docs/architecture.svg)
 
-Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their connection to the services is what is still planned.
+Note: logs and traces are collected in the Docker Compose setup only, not yet in Minikube.
 
 ### Running on Minikube
 
@@ -178,7 +180,7 @@ On every push to `main` and on every pull request, [GitHub Actions](.github/work
 
 ## Run it locally
 
-Prerequisites: Docker Desktop or OrbStack (the setup uses `host.docker.internal`, which plain Linux Docker does not provide by default), and Node.js 18 or newer.
+Prerequisites: Docker Desktop or OrbStack (the setup uses `host.docker.internal`, which plain Linux Docker does not provide by default), and Node.js 22.15 or newer.
 
 **1. Start the supporting stack** (PostgreSQL is on host port 5433)
 
@@ -200,7 +202,7 @@ docker exec -i observable-shop-db psql -U postgres -d payment_db < database/migr
 
 ```bash
 cd microservices/product-service
-cp .env.example .env        # then set DATABASE_PORT=5433
+cp .env.example .env        # then set DATABASE_PORT=5433; the OTEL lines switch tracing on
 npm install
 npm start
 ```
@@ -222,6 +224,14 @@ With the same `.env` file:
 docker build -t order-service:1.0 ./microservices/order-service
 docker compose -f docker-compose.stack.yml -f docker-compose.order.yml up -d
 ```
+
+### See everything on one page
+
+Filebeat starts with the supporting stack. It reads the Order and Payment Service container logs and the Product Service log file.
+
+In Grafana (http://localhost:3000) add Prometheus (`http://prometheus:9090`) as a data source, then open the [one-page dashboard](http://localhost:3000/d/observable-shop-all). Create an order, then click a dot or a trace ID to see the whole trace. The Elasticsearch and Jaeger data sources are set up from [`observability/grafana/provisioning`](observability/grafana/provisioning).
+
+Jaeger (http://localhost:16686) and Kibana (http://localhost:5601, data view `filebeat-*`) show the same traces and logs.
 
 ## Run it on Minikube
 
@@ -304,6 +314,8 @@ Settings live in `.env` files, which are never committed.
 - Prometheus and Grafana do not run inside Minikube yet
 - Only the Payment Service has automated tests; they do not cover the database or RabbitMQ
 - CI does not push images or deploy
+- Traces and logs are not collected in Minikube yet
+- Messages that go through RabbitMQ were not checked in Jaeger
 
 ## Repository layout
 
@@ -311,7 +323,8 @@ Settings live in `.env` files, which are never committed.
     microservices/order-service     working service
     microservices/payment-service   working, simulated payments, with tests
     observability/prometheus        Prometheus settings
-    observability/grafana           project dashboard (JSON)
+    observability/grafana           dashboards and data source settings
+    observability/filebeat          log shipping to Elasticsearch
     kubernetes/                     Minikube manifests
     docs/                           architecture diagrams
     .github/workflows/              CI: tests and image builds
