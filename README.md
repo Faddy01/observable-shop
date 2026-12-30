@@ -6,6 +6,7 @@
 ![Prometheus](https://img.shields.io/badge/Prometheus-metrics-E6522C?logo=prometheus&logoColor=white)
 ![Grafana](https://img.shields.io/badge/Grafana-dashboards-F46800?logo=grafana&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/Faddy01/observable-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/Faddy01/observable-shop/actions/workflows/ci.yml)
 
 A small online shop built as microservices, with Prometheus and Grafana monitoring. A portfolio project, built step by step.
 
@@ -28,9 +29,10 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | RabbitMQ | **Working.** If the Payment Service cannot be reached, the payment request waits in a queue and the order is confirmed or cancelled later |
 | API Gateway | Planned |
-| Kubernetes (Minikube) | **In progress.** PostgreSQL, RabbitMQ and the three services run in their own namespace. Settings come from ConfigMaps and an Ingress serves the product and order APIs. Monitoring inside the cluster is not there yet |
+| Kubernetes (Minikube) | **In progress.** PostgreSQL, RabbitMQ and the three services run in their own namespace. Settings come from ConfigMaps and an Ingress serves the product and order APIs. The manifests set readiness probes, and CPU and memory requests and limits. Monitoring inside the cluster is not part of the project yet |
 | Helm chart | Planned |
-| Tests, CI/CD workflows | Planned (Week 6) |
+| Tests | **Started.** 6 automated tests for the Payment Service; the other two services have none yet |
+| CI (GitHub Actions) | **Working.** Runs the tests, then builds the three Docker images. No deployment step yet |
 
 ## Architecture
 
@@ -162,6 +164,18 @@ Checked against the running services between 27 and 30 December 2026. These are 
 | Create a product and an order inside Minikube | the order is `CONFIRMED` |
 | Read products and orders through the Ingress in Minikube | both answer, the orders are listed |
 
+## Automated tests and CI
+
+The Payment Service has 6 tests. They use an in-memory stand-in for the database, so they need neither PostgreSQL nor RabbitMQ.
+
+```bash
+cd microservices/payment-service
+npm ci
+npm test
+```
+
+On every push to `main` and on every pull request, [GitHub Actions](.github/workflows/ci.yml) runs these tests and then builds the three Docker images.
+
 ## Run it locally
 
 Prerequisites: Docker Desktop or OrbStack (the setup uses `host.docker.internal`, which plain Linux Docker does not provide by default), and Node.js 18 or newer.
@@ -288,17 +302,19 @@ Settings live in `.env` files, which are never committed.
 - The Order Service counters start at zero when it restarts
 - In Minikube the Ingress uses plain HTTP and the APIs have no authentication, so it is for local use only
 - Prometheus and Grafana do not run inside Minikube yet
-- There are no automated tests or CI yet
+- Only the Payment Service has automated tests; they do not cover the database or RabbitMQ
+- CI does not push images or deploy
 
 ## Repository layout
 
     microservices/product-service   working service
     microservices/order-service     working service
-    microservices/payment-service   working, simulated payments
+    microservices/payment-service   working, simulated payments, with tests
     observability/prometheus        Prometheus settings
     observability/grafana           project dashboard (JSON)
     kubernetes/                     Minikube manifests
     docs/                           architecture diagrams
+    .github/workflows/              CI: tests and image builds
     database/migrations/            products, orders and payments tables
     docker-compose.stack.yml        the local stack
     docker-compose.order.yml        Order Service container
@@ -361,7 +377,9 @@ This project runs locally for development. It is **not ready to be exposed to th
 - [ ] Jaeger tracing across services
 
 ### Phase 6: CI/CD (Week 6)
-- [ ] GitHub Actions: build, test, deploy
+- [x] GitHub Actions: test the Payment Service and build the images
+- [ ] Tests for the Product and Order Services
+- [ ] Deployment step
 - [ ] Security scanning, rollback strategy
 
 ### Phase 7: AWS with Terraform (planned)
@@ -381,7 +399,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | in use: payment requests and results |
 | Orchestration | Kubernetes, Helm | Kubernetes in use on Minikube; Helm planned |
-| CI/CD | GitHub Actions | planned |
+| CI/CD | GitHub Actions | CI in use (tests and image builds); deployment planned |
 | Infrastructure as Code | Terraform | planned |
 | Cloud | AWS (EKS) | planned |
 
