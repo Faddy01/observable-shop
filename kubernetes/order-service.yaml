@@ -19,13 +19,10 @@ spec:
           imagePullPolicy: Never
           ports:
             - containerPort: 3002
+          envFrom:
+            - configMapRef:
+                name: order-config
           env:
-            - name: DB_HOST
-              value: postgres
-            - name: DB_PORT
-              value: "5432"
-            - name: DB_NAME
-              value: order_db
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -36,10 +33,6 @@ spec:
                 secretKeyRef:
                   name: mq-secret
                   key: URL
-            - name: PRODUCT_SERVICE_URL
-              value: http://product-service:3001
-            - name: PAYMENT_SERVICE_URL
-              value: http://payment-service:3003
           readinessProbe:
             httpGet:
               path: /health

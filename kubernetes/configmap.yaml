@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: product-config
+  namespace: observable-shop
+data:
+  DATABASE_HOST: postgres
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-config
+  namespace: observable-shop
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: order_db
+  PRODUCT_SERVICE_URL: http://product-service:3001
+  PAYMENT_SERVICE_URL: http://payment-service:3003
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-config
+  namespace: observable-shop
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: payment_db

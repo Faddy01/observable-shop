@@ -19,9 +19,10 @@ spec:
           imagePullPolicy: Never
           ports:
             - containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: product-config
           env:
-            - name: DATABASE_HOST
-              value: postgres
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
