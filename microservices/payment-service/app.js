@@ -107,7 +107,12 @@ app.get('/ready', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Payment Service running on port ${PORT}`);
-  connect(QUEUES.requests, handlePaymentRequest);
-});
+// Start only when run directly, so that tests can load the app without it
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Payment Service running on port ${PORT}`);
+    connect(QUEUES.requests, handlePaymentRequest);
+  });
+}
+
+module.exports = app;
