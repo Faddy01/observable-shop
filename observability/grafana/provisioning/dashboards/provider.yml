@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: observable-shop
+    folder: ObservableShop
+    type: file
+    options:
+      path: /var/lib/grafana-dashboards

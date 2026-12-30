@@ -61,6 +61,8 @@ services:
       - prometheus
     volumes:
       - grafana_data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana-dashboards:ro
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.8.0
@@ -83,6 +85,23 @@ services:
     depends_on:
       - elasticsearch
 
+  # Reads the service logs and sends them to Elasticsearch
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.8.0
+    container_name: observable-filebeat
+    environment:
+      DOCKER_API_VERSION: "1.44"
+    user: root
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      - ./observability/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./microservices/product-service/logs:/logs/product:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat_data:/usr/share/filebeat/data
+    depends_on:
+      - elasticsearch
+
   jaeger:
     image: jaegertracing/all-in-one:latest
     container_name: observable-jaeger
@@ -95,4 +114,5 @@ volumes:
   prometheus_data:
   grafana_data:
   elasticsearch_data:
+  filebeat_data:
   rabbitmq_data:

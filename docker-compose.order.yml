@@ -5,6 +5,8 @@ services:
     container_name: observable-order-service
     restart: unless-stopped
     environment:
+      OTEL_SERVICE_NAME: order-service
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: order_db

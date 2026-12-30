@@ -3,9 +3,16 @@
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "node -r ./tracing.js app.js"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/instrumentation-amqplib": "^0.74.0",
+    "@opentelemetry/instrumentation-express": "^0.75.0",
+    "@opentelemetry/instrumentation-http": "^0.303.0",
+    "@opentelemetry/instrumentation-pg": "^0.80.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
     "amqplib": "^2.4.5",
     "axios": "^1.6.0",
     "cors": "^2.8.5",

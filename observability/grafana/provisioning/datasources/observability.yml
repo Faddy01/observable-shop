@@ -1,0 +1,22 @@
+# Logs and traces for Grafana. Prometheus is added by hand, as before.
+apiVersion: 1
+datasources:
+  - name: Elasticsearch logs
+    uid: es-logs
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    jsonData:
+      index: filebeat-*
+      timeField: "@timestamp"
+      logMessageField: app.message
+      # A click on a trace ID in the logs opens that trace
+      dataLinks:
+        - field: app.trace_id
+          datasourceUid: jaeger
+          url: "$${__value.raw}"
+  - name: Jaeger
+    uid: jaeger
+    type: jaeger
+    access: proxy
+    url: http://jaeger:16686

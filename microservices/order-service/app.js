@@ -1,5 +1,6 @@
 const express = require('express');
 const client = require('prom-client');
+const { trace } = require('@opentelemetry/api');
 const ordersRouter = require('./routes/orders');
 const { connect, QUEUES } = require('./services/queue');
 
@@ -21,12 +22,21 @@ const ordersCreated = new client.Counter({
 app.use(express.json());
 
 app.use((req, res, next) => {
+  // Links the log line to its trace in Jaeger
+  const traceId = trace.getActiveSpan()?.spanContext().traceId;
   res.on('finish', () => {
     if (req.path === '/metrics') return;
     const route = req.route ? req.baseUrl + req.route.path : 'unknown';
     httpRequests.inc({ method: req.method, route, status_code: res.statusCode });
     if (req.method === 'POST' && route === '/api/orders/' && res.statusCode === 201) {
       ordersCreated.inc();
+    }
+    // One JSON line per request, collected by Filebeat
+    if (!['/health', '/ready'].includes(req.path)) {
+      console.log(JSON.stringify({
+        service: 'order-service', message: 'HTTP Request', method: req.method,
+        path: req.originalUrl, status: res.statusCode, trace_id: traceId,
+      }));
     }
   });
   next();

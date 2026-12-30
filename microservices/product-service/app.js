@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const winston = require('winston');
+const { trace } = require('@opentelemetry/api');
 const prometheus = require('prom-client');
 const { swaggerUi, specs } = require('./swagger');
 
@@ -93,11 +94,15 @@ app.use(express.urlencoded({ extended: true }));
 // Request logging middleware
 app.use((req, res, next) => {
   const startTime = Date.now();
+  // Links this log line to its trace in Jaeger
+  const traceId = trace.getActiveSpan()?.spanContext().traceId;
   
   res.on('finish', () => {
     const duration = (Date.now() - startTime) / 1000;
     
-    logger.info({
+    // Health checks and Prometheus scrapes are counted but not logged
+    if (!['/health', '/ready', '/metrics'].includes(req.path)) logger.info({
+      trace_id: traceId,
       message: 'HTTP Request',
       method: req.method,
       path: req.path,

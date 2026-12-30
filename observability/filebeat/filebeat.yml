@@ -1,0 +1,35 @@
+# Sends the logs of the three services to Elasticsearch.
+# JSON fields are put under "app.", so that they cannot clash with Filebeat's own fields.
+filebeat.inputs:
+  # Order and Payment Service run in containers: read their Docker logs
+  - type: container
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    processors:
+      - add_docker_metadata: ~
+      - drop_event:
+          when:
+            not:
+              or:
+                - equals:
+                    container.name: observable-order-service
+                - equals:
+                    container.name: observable-payment-service
+      - decode_json_fields:
+          when:
+            regexp:
+              message: '^\{'
+          fields: ["message"]
+          target: "app"
+
+  # Product Service runs with npm start: read its log file
+  - type: filestream
+    id: product-service
+    paths:
+      - /logs/product/combined.log
+    parsers:
+      - ndjson:
+          target: "app"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
