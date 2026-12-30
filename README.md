@@ -28,7 +28,7 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | RabbitMQ | **Working.** If the Payment Service cannot be reached, the payment request waits in a queue and the order is confirmed or cancelled later |
 | API Gateway | Planned |
-| Kubernetes (Minikube) | **In progress.** PostgreSQL, RabbitMQ and the three services run in their own namespace. ConfigMaps, Ingress and monitoring inside the cluster are not there yet |
+| Kubernetes (Minikube) | **In progress.** PostgreSQL, RabbitMQ and the three services run in their own namespace. Settings come from ConfigMaps and an Ingress serves the product and order APIs. Monitoring inside the cluster is not there yet |
 | Helm chart | Planned |
 | Tests, CI/CD workflows | Planned (Week 6) |
 
@@ -218,6 +218,7 @@ kubectl apply -f kubernetes/namespace.yaml
 kubectl -n observable-shop create secret generic db-secret --from-literal=DB_PASSWORD=<db-password>
 kubectl -n observable-shop create secret generic mq-secret --from-literal=USER=shop \
   --from-literal=PASSWORD=<mq-password> --from-literal=URL=amqp://shop:<mq-password>@rabbitmq:5672
+kubectl apply -f kubernetes/configmap.yaml
 kubectl apply -f kubernetes/postgres.yaml -f kubernetes/rabbitmq.yaml
 kubectl -n observable-shop rollout status deployment/postgres
 ```
@@ -241,6 +242,15 @@ for s in product order payment; do
   kubectl apply -f kubernetes/$s-service.yaml
 done
 kubectl -n observable-shop get pods
+```
+
+Open the product and order APIs through the Ingress:
+
+```bash
+minikube addons enable ingress
+kubectl apply -f kubernetes/ingress.yaml
+curl http://$(minikube ip)/api/products
+curl http://$(minikube ip)/api/orders
 ```
 
 ## Local links
@@ -275,7 +285,7 @@ Settings live in `.env` files, which are never committed.
 - Returning stock on errors was tested only with stand-in functions
 - The rollback when saving an order fails is not tested
 - The Order Service counters start at zero when it restarts
-- In Minikube there is no Ingress, so the services are reachable only inside the cluster unless a port is forwarded
+- In Minikube the Ingress uses plain HTTP and the APIs have no authentication, so it is for local use only
 - Prometheus and Grafana do not run inside Minikube yet
 - There are no automated tests or CI yet
 
@@ -339,7 +349,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 ### Phase 3: Kubernetes (Week 3)
 - [x] Namespace, Deployments, StatefulSet, Services and Secrets
 - [x] Deploy to Minikube
-- [ ] ConfigMaps and Ingress
+- [x] ConfigMaps and Ingress
 
 ### Phase 4: Metrics (Week 4)
 - [x] Connect Prometheus to every service (Product, Order and Payment)
