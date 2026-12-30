@@ -23,7 +23,7 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Prometheus scraping the services | **Working.** Product Service (from the host), Order and Payment Services (containers) |
 | Machine and container metrics | **Working.** Node Exporter and cAdvisor scraped by Prometheus; community Grafana dashboards 1860 and 14282, imported by hand |
 | Project dashboard in Grafana | **Working.** Five panels (requests, orders, payments), saved in `observability/grafana/observable-shop-dashboard.json`. Imported by hand; Prometheus must be the default data source |
-| Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the service yet |
+| Elasticsearch, Kibana, Jaeger | Run in the stack, but receive no data from the services yet |
 | Order Service (Node.js/Express) | **Working.** CRUD endpoints, own database, gets price and stock from the Product Service. Creating an order reduces the product stock (409 if not enough). Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | Payment Service (Node.js/Express) | **Working, simulated.** Payments are saved in PostgreSQL (no real money), one payment per order. Called by the Order Service. Prometheus metrics. Runs in a container with its own Dockerfile and Compose file |
 | RabbitMQ | **Working.** If the Payment Service cannot be reached, the payment request waits in a queue and the order is confirmed or cancelled later |
@@ -42,7 +42,7 @@ Note: Elasticsearch, Kibana and Jaeger already run in the local stack. Their con
 
 ### Running on Minikube
 
-The same three services, PostgreSQL and RabbitMQ also run in a local Kubernetes cluster. The manifests are in [`kubernetes/`](kubernetes/).
+The same three services, PostgreSQL and RabbitMQ also run in a local Kubernetes cluster. Their settings come from ConfigMaps, and an Ingress serves the product and order APIs. The manifests are in [`kubernetes/`](kubernetes/).
 
 ![ObservableShop on Minikube](docs/kubernetes.svg)
 
@@ -148,7 +148,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 
 ## Tested by hand
 
-Checked against the running services on 27 and 28 December 2026. These are manual checks from the command line, not automated tests.
+Checked against the running services between 27 and 30 December 2026. These are manual checks from the command line, not automated tests.
 
 | Check | Result |
 |-------|--------|
@@ -160,6 +160,7 @@ Checked against the running services on 27 and 28 December 2026. These are manua
 | Start the Payment Service again | the order becomes `CONFIRMED` by itself |
 | Restart RabbitMQ while a payment waits in the queue | the request is kept and the order becomes `CONFIRMED` |
 | Create a product and an order inside Minikube | the order is `CONFIRMED` |
+| Read products and orders through the Ingress in Minikube | both answer, the orders are listed |
 
 ## Run it locally
 
@@ -244,7 +245,7 @@ done
 kubectl -n observable-shop get pods
 ```
 
-Open the product and order APIs through the Ingress:
+Open the product and order APIs through the Ingress (the Minikube IP must be reachable from your terminal, as it is on Linux):
 
 ```bash
 minikube addons enable ingress
@@ -346,7 +347,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 - [x] RabbitMQ for asynchronous messages
 - [x] Full flow: Product, Order, Payment (with simulated payments)
 
-### Phase 3: Kubernetes (Week 3)
+### Phase 3: Kubernetes (Week 3) done
 - [x] Namespace, Deployments, StatefulSet, Services and Secrets
 - [x] Deploy to Minikube
 - [x] ConfigMaps and Ingress
@@ -388,4 +389,4 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 MIT, see the [LICENSE](LICENSE) file.
 
-Last updated: 28 December 2026
+Last updated: 30 December 2026
