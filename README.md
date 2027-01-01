@@ -12,7 +12,7 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 
 > **Status: in active development.** Three services run: Product, Order and Payment (payments are simulated). Planned parts are marked as planned. See the status table and the roadmap.
 
-**Contents:** [Status](#current-status) · [Architecture](#architecture) · [Order flow](#how-an-order-flows) · [API](#api) · [Run it locally](#run-it-locally) · [Minikube](#run-it-on-minikube) · [Links](#local-links) · [Security](#security) · [Roadmap](#roadmap)
+**Contents:** [Status](#current-status) · [Architecture](#architecture) · [Order flow](#how-an-order-flows) · [API](#api) · [Run it locally](#run-it-locally) · [Minikube](#run-it-on-minikube) · [Links](#local-links) · [Security](#security) · [Challenges](#challenges-and-fixes) · [Roadmap](#roadmap)
 
 ## Current status
 
@@ -193,15 +193,7 @@ docker pull ghcr.io/faddy01/observable-shop/payment-service:latest
 
 The job signs in with the `GITHUB_TOKEN` of the run, and only this job may write packages. This is continuous delivery of images: nothing deploys them, and the Kubernetes manifests still use locally built images.
 
-### A problem on the first publish
-
-| | |
-|---|---|
-| **What happened** | The publish job of the Order Service failed with `error from registry: denied`, after the image layers had been uploaded |
-| **Side effect** | The other two publish jobs were cancelled, because a matrix stops on the first failure by default. The Product Service had already pushed both tags |
-| **How the error was found** | The end of the log showed only clean-up steps. Filtering the job log for `##[error]`, with the lines before it, showed the message |
-| **What solved it** | Running the failed jobs again (`gh run rerun <run-id> --failed`). All jobs passed, with no code change |
-| **Cause** | Not known. It was the first publish of these packages, but this was not confirmed as the reason |
+The first publish failed once. What happened is described under [Challenges and fixes](#challenges-and-fixes).
 
 ## Run it locally
 
@@ -386,6 +378,75 @@ This project runs locally for development. It is **not ready to be exposed to th
 - Databases in private subnets, limited by security groups
 - Passwords in AWS Secrets Manager
 - IAM roles with only the permissions each service needs
+
+## Challenges and fixes
+
+Problems that came up while building this project, and how each one was handled.
+
+### 1. The first image publish was refused
+
+- **What happened:** The publish job of the Order Service failed with `error from registry: denied`, after the image layers had been uploaded. The other two publish jobs were cancelled; the Product Service had already pushed both tags.
+- **How it was found:** The end of the log showed only clean-up steps. Filtering the job log for `##[error]`, with the lines before it, showed the message.
+- **Cause:** Not known. It was the first publish of these packages, but this was not confirmed as the reason. The cancelled jobs are explained: a matrix stops on the first failure by default.
+- **Fix:** The failed jobs were run again (`gh run rerun <run-id> --failed`). All jobs passed, with no code change.
+- **Lesson:** Read the log of the failed job itself, and say openly when a cause is not known.
+
+### 2. Order Service crashed when the database stopped
+
+- **What happened:** Stopping the database container took the whole Order Service down, not only its database calls.
+- **Cause:** The database connection pool had no error handler.
+- **Fix:** A handler was added, and `/ready` now answers `503` while the database is down and `200` again when it is back.
+- **Lesson:** Test what happens when a dependency goes away, not only when it works.
+
+### 3. An unpaid order could be shipped
+
+- **What happened:** With the Payment Service stopped, an order stayed `PENDING`, and a `PUT` request could still set it to `SHIPPED`.
+- **How it was found:** The weakness was seen in the code and then tried on the running system.
+- **Cause:** Any known status could be set from any other.
+- **Fix:** Only certain changes are allowed now. `CONFIRMED` comes only from a successful payment, and a `PENDING` order can only be cancelled.
+- **Lesson:** Rules about money have to be enforced by the service itself.
+
+### 4. Cancelling an order did not return the stock
+
+- **What happened:** The stock stayed reduced after an order was cancelled or deleted.
+- **Cause:** The undo step was missing.
+- **Fix:** The Order Service now gives the stock back on cancel and delete.
+- **Lesson:** Think about the undo path of every action.
+
+### 5. Order and Payment logs never arrived
+
+- **What happened:** No logs of the Order and Payment Services reached Elasticsearch.
+- **Cause:** Filebeat did not get the container names, so its filter dropped every line.
+- **Fix:** Setting `DOCKER_API_VERSION=1.44` for Filebeat.
+- **Lesson:** When a dashboard is empty, check the collector and its filter too.
+
+### 6. The image did not contain a file the app needed
+
+- **What happened:** The Product Service image was built without `swagger.js`.
+- **Cause:** The Dockerfile did not copy the file.
+- **Fix:** The file was added to the `COPY` line.
+- **Lesson:** Build and run the image after changing the app.
+
+### 7. `docker compose up --build` failed
+
+- **What happened:** Building through Compose did not work on my machine.
+- **Cause:** The build tool (buildx) on the machine was too old.
+- **Fix:** Build with `docker build`, then start with `docker compose up --no-build`.
+- **Lesson:** Know the steps that a shortcut command hides.
+
+### 8. A fix was missing in the running container
+
+- **What happened:** After applying a change, the container still behaved as before.
+- **Cause:** An old patch file with the same name had been applied.
+- **Fix:** Each patch now has its own name.
+- **Lesson:** Check that the running code really is the new code.
+
+### 9. Port 5432 was already taken
+
+- **What happened:** The database container could not use the usual PostgreSQL port.
+- **Cause:** Another PostgreSQL on my machine was using it.
+- **Fix:** The container uses host port 5433.
+- **Lesson:** Check which ports are in use before choosing one.
 
 ## Roadmap
 
