@@ -34,7 +34,7 @@ A small online shop built as microservices, with Prometheus and Grafana monitori
 | Kubernetes (Minikube) | **In progress.** PostgreSQL, RabbitMQ and the three services run in their own namespace. Settings come from ConfigMaps and an Ingress serves the product and order APIs. The manifests set readiness probes, and CPU and memory requests and limits. Monitoring inside the cluster is not part of the project yet |
 | Helm chart | Planned |
 | Tests | **Started.** 6 automated tests for the Payment Service; the other two services have none yet |
-| CI (GitHub Actions) | **Working.** Runs the tests, then builds the three Docker images. No deployment step yet |
+| CI (GitHub Actions) | **Working.** Runs the tests, builds the three Docker images and, on `main`, pushes them to GitHub Container Registry. No deployment step yet |
 
 ## Architecture
 
@@ -313,7 +313,7 @@ Settings live in `.env` files, which are never committed.
 - In Minikube the Ingress uses plain HTTP and the APIs have no authentication, so it is for local use only
 - Prometheus and Grafana do not run inside Minikube yet
 - Only the Payment Service has automated tests; they do not cover the database or RabbitMQ
-- CI does not push images or deploy
+- CI pushes images but does not deploy them
 - Traces and logs are not collected in Minikube yet
 - Messages that go through RabbitMQ were not checked in Jaeger
 
@@ -412,7 +412,7 @@ This project runs locally for development. It is **not ready to be exposed to th
 | Tracing | Jaeger | stack running, instrumentation planned |
 | Messaging | RabbitMQ | in use: payment requests and results |
 | Orchestration | Kubernetes, Helm | Kubernetes in use on Minikube; Helm planned |
-| CI/CD | GitHub Actions | CI in use (tests and image builds); deployment planned |
+| CI/CD | GitHub Actions | CI in use (tests, image builds, images pushed to GHCR); deployment planned |
 | Infrastructure as Code | Terraform | planned |
 | Cloud | AWS (EKS) | planned |
 

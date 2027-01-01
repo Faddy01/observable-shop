@@ -35,3 +35,29 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: docker build -t ${{ matrix.service }}:ci ./microservices/${{ matrix.service }}
+
+  publish:
+    name: Publish image
+    needs: build
+    # Only for commits on main, never for pull requests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [product-service, order-service, payment-service]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        run: |
+          # Registry names must be lower case
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.service }}"
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            -t "$IMAGE:${GITHUB_SHA}" -t "$IMAGE:latest" \
+            ./microservices/${{ matrix.service }}
+          docker push --all-tags "$IMAGE"
