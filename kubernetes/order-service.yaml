@@ -42,7 +42,7 @@ spec:
                   key: URL
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: 3002
           livenessProbe:
             httpGet:

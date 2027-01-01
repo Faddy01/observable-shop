@@ -10,4 +10,7 @@ const pool = new Pool({
   idleTimeoutMillis: 30000,
 });
 
+// Without this, a lost idle connection would stop the whole service
+pool.on('error', (err) => console.error(`Database error: ${err.message}`));
+
 module.exports = pool;

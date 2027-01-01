@@ -2,6 +2,7 @@ const express = require('express');
 const client = require('prom-client');
 const { trace } = require('@opentelemetry/api');
 const ordersRouter = require('./routes/orders');
+const pool = require('./config/database');
 const { connect, QUEUES } = require('./services/queue');
 
 const app = express();
@@ -44,6 +45,17 @@ app.use((req, res, next) => {
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'order-service' });
+});
+
+// Ready only if the database answers. RabbitMQ is not checked: it is only the
+// fallback, and orders still work without it.
+app.get('/ready', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ready' });
+  } catch (err) {
+    res.status(503).json({ status: 'not ready' });
+  }
 });
 
 app.get('/metrics', async (req, res) => {

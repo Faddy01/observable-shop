@@ -138,7 +138,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 | `POST /api/orders` | create: checks the product, reduces its stock and asks for payment (CONFIRMED or CANCELLED) |
 | `PUT /api/orders/:id` | change the status: PENDING to CANCELLED, CONFIRMED to SHIPPED or CANCELLED (else 409); CONFIRMED comes only from payment |
 | `DELETE /api/orders/:id` | delete; a pending or confirmed order gives the stock back first |
-| `GET /health` | liveness |
+| `GET /health`, `/ready` | liveness; ready only if the database answers |
 | `GET /metrics` | Prometheus metrics |
 
 ### Payment Service (port 3003)
