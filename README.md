@@ -152,7 +152,7 @@ Built in: JSON logs (Winston), request counter and duration histograms (prom-cli
 
 ## Tested by hand
 
-Checked against the running services between 27 and 30 December 2026. These are manual checks from the command line, not automated tests.
+Checked against the running services between 27 December 2026 and 1 January 2027. These are manual checks from the command line, not automated tests.
 
 | Check | Result |
 |-------|--------|
@@ -163,10 +163,13 @@ Checked against the running services between 27 and 30 December 2026. These are 
 | Create an order while the Payment Service is stopped | `201`, the order stays `PENDING` and the payment is queued |
 | Start the Payment Service again | the order becomes `CONFIRMED` by itself |
 | Restart RabbitMQ while a payment waits in the queue | the request is kept and the order becomes `CONFIRMED` |
+| Order Service `/ready` with the database running | `200` |
+| Order Service `/ready` and `/health` with the database container stopped | `503` and `200` |
+| Start the database again, then `/ready` | `200` |
 | Create a product and an order inside Minikube | the order is `CONFIRMED` |
 | Read products and orders through the Ingress in Minikube | both answer, the orders are listed |
 
-## Automated tests and CI
+## Automated tests and CI/CD
 
 The Payment Service has 6 tests. They use an in-memory stand-in for the database, so they need neither PostgreSQL nor RabbitMQ.
 
@@ -177,6 +180,28 @@ npm test
 ```
 
 On every push to `main` and on every pull request, [GitHub Actions](.github/workflows/ci.yml) runs these tests and then builds the three Docker images.
+
+### Publishing the images
+
+On `main`, after the tests and builds pass, a publish job pushes each image to GitHub Container Registry with two tags, the commit and `latest`:
+
+```bash
+docker pull ghcr.io/faddy01/observable-shop/product-service:latest
+docker pull ghcr.io/faddy01/observable-shop/order-service:latest
+docker pull ghcr.io/faddy01/observable-shop/payment-service:latest
+```
+
+The job signs in with the `GITHUB_TOKEN` of the run, and only this job may write packages. This is continuous delivery of images: nothing deploys them, and the Kubernetes manifests still use locally built images.
+
+### A problem on the first publish
+
+| | |
+|---|---|
+| **What happened** | The publish job of the Order Service failed with `error from registry: denied`, after the image layers had been uploaded |
+| **Side effect** | The other two publish jobs were cancelled, because a matrix stops on the first failure by default. The Product Service had already pushed both tags |
+| **How the error was found** | The end of the log showed only clean-up steps. Filtering the job log for `##[error]`, with the lines before it, showed the message |
+| **What solved it** | Running the failed jobs again (`gh run rerun <run-id> --failed`). All jobs passed, with no code change |
+| **Cause** | Not known. It was the first publish of these packages, but this was not confirmed as the reason |
 
 ## Run it locally
 
@@ -285,7 +310,7 @@ These work on your own machine after the steps above.
 | Service | Links |
 |---------|-------|
 | Product Service | [Swagger UI](http://localhost:3001/api-docs) · [health](http://localhost:3001/health) · [products](http://localhost:3001/api/products) · [metrics](http://localhost:3001/metrics) |
-| Order Service | [orders](http://localhost:3002/api/orders) · [health](http://localhost:3002/health) · [metrics](http://localhost:3002/metrics) |
+| Order Service | [orders](http://localhost:3002/api/orders) · [health](http://localhost:3002/health) · [ready](http://localhost:3002/ready) · [metrics](http://localhost:3002/metrics) |
 | Payment Service | [health](http://localhost:3003/health) · [metrics](http://localhost:3003/metrics) |
 
 | Tool | URL |
@@ -314,6 +339,8 @@ Settings live in `.env` files, which are never committed.
 - Prometheus and Grafana do not run inside Minikube yet
 - Only the Payment Service has automated tests; they do not cover the database or RabbitMQ
 - CI pushes images but does not deploy them
+- One failed publish job cancels the other two, so only some images may be published
+- The CI does not scan for vulnerabilities, and npm reports some in the Product Service dependencies that are not fixed yet
 - Traces and logs are not collected in Minikube yet
 - Messages that go through RabbitMQ were not checked in Jaeger
 
@@ -327,7 +354,7 @@ Settings live in `.env` files, which are never committed.
     observability/filebeat          log shipping to Elasticsearch
     kubernetes/                     Minikube manifests
     docs/                           architecture diagrams
-    .github/workflows/              CI: tests and image builds
+    .github/workflows/              CI: tests, image builds and publishing
     database/migrations/            products, orders and payments tables
     docker-compose.stack.yml        the local stack
     docker-compose.order.yml        Order Service container
@@ -383,14 +410,17 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 ### Phase 4: Metrics (Week 4)
 - [x] Connect Prometheus to every service (Product, Order and Payment)
-- [ ] Grafana dashboards and alert rules
+- [x] Grafana dashboards
+- [ ] Alert rules
 
 ### Phase 5: Logs and traces (Week 5)
-- [ ] Ship logs to Elasticsearch, Kibana dashboards
-- [ ] Jaeger tracing across services
+- [x] Ship logs to Elasticsearch and search them in Kibana (Docker Compose)
+- [ ] Kibana dashboards
+- [x] Jaeger tracing across services (Docker Compose)
 
 ### Phase 6: CI/CD (Week 6)
 - [x] GitHub Actions: test the Payment Service and build the images
+- [x] Publish the images to GitHub Container Registry
 - [ ] Tests for the Product and Order Services
 - [ ] Deployment step
 - [ ] Security scanning, rollback strategy
@@ -408,8 +438,8 @@ This project runs locally for development. It is **not ready to be exposed to th
 | Database | PostgreSQL | in use |
 | Containers | Docker, Docker Compose | in use |
 | Metrics | Prometheus, Grafana | in use: all three services, machine and containers scraped |
-| Logs | Elasticsearch, Kibana | stack running, shipping planned |
-| Tracing | Jaeger | stack running, instrumentation planned |
+| Logs | Elasticsearch, Kibana | in use in Docker Compose: request logs through Filebeat |
+| Tracing | Jaeger | in use in Docker Compose: traces through OpenTelemetry |
 | Messaging | RabbitMQ | in use: payment requests and results |
 | Orchestration | Kubernetes, Helm | Kubernetes in use on Minikube; Helm planned |
 | CI/CD | GitHub Actions | CI in use (tests, image builds, images pushed to GHCR); deployment planned |
@@ -420,4 +450,4 @@ This project runs locally for development. It is **not ready to be exposed to th
 
 MIT, see the [LICENSE](LICENSE) file.
 
-Last updated: 30 December 2026
+Last updated: 1 January 2027
