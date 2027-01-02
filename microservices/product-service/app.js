@@ -13,7 +13,7 @@ const productRoutes = require('./routes/products');
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3001;
-const NODE_ENV = process.env.NODE_ENV || 'development';
+const NODE_ENV = process.env.NODE_ENV || 'production';
 
 // ==================
 // LOGGER SETUP
@@ -197,15 +197,15 @@ app.use((err, req, res, next) => {
   });
   
   const statusCode = err.statusCode || 500;
-  const message = NODE_ENV === 'production' 
-    ? 'Internal Server Error' 
-    : err.message;
+  // Error details are shown to the caller only in development
+  const isDev = NODE_ENV === 'development';
+  const message = isDev || statusCode < 500 ? err.message : 'Internal Server Error';
   
   res.status(statusCode).json({
     error: message,
     statusCode: statusCode,
     timestamp: new Date().toISOString(),
-    ...(NODE_ENV !== 'production' && { stack: err.stack })
+    ...(isDev && { stack: err.stack })
   });
 });
 
